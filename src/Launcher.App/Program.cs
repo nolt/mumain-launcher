@@ -4,7 +4,8 @@ using Avalonia;
 
 namespace Launcher.App;
 
-class Program
+/// <summary>Process entry point: builds and starts the Avalonia application.</summary>
+internal static class Program
 {
     // Initialization code. Don't use any Avalonia, third-party APIs or any
     // SynchronizationContext-reliant code before AppMain is called: things aren't initialized

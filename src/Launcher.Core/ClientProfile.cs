@@ -14,15 +14,18 @@ public sealed record ClientProfile(string ManifestUrl, string ExecutableName);
 /// Maps the platform and the player's client choice to a <see cref="ClientProfile"/>.
 /// Pure and side-effect free so it is trivially testable.
 /// </summary>
-/// <remarks>
-/// Invariant: on Windows the client is always the native Windows build - the
-/// <paramref name="mode"/> argument is ignored and no native/wine branching happens.
-/// The native-vs-wine split lives entirely in the non-Windows path. Wine runs the
-/// Windows client, so it shares the Windows manifest and executable name; only the
-/// native Linux client uses the Linux manifest and the bare <c>Main</c> binary.
-/// </remarks>
 public static class ClientProfileResolver
 {
+    /// <summary>Picks the manifest and executable for this platform and client choice.</summary>
+    /// <param name="isWindows">True when the launcher runs on Windows.</param>
+    /// <param name="mode">The player's Linux client choice (native or Wine).</param>
+    /// <remarks>
+    /// Invariant: on Windows the client is always the native Windows build - the
+    /// <paramref name="mode"/> argument is ignored and no native/wine branching happens.
+    /// The native-vs-wine split lives entirely in the non-Windows path. Wine runs the
+    /// Windows client, so it shares the Windows manifest and executable name; only the
+    /// native Linux client uses the Linux manifest and the bare <c>Main</c> binary.
+    /// </remarks>
     public static ClientProfile Resolve(bool isWindows, ClientMode mode)
     {
         if (isWindows)

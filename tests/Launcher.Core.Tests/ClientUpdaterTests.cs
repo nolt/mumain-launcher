@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Launcher.Core.Tests;
 
-public class ClientUpdaterTests : IDisposable
+public sealed class ClientUpdaterTests : IDisposable
 {
     private readonly string _clientDir = Directory.CreateTempSubdirectory("launcher-test-").FullName;
 

@@ -31,7 +31,7 @@ public static class LicenseText
             foreach (var raw in document.ReplaceLineEndings("\n").Split('\n'))
             {
                 var line = raw.TrimEnd();
-                if (line.StartsWith("```"))
+                if (line.StartsWith("```", StringComparison.Ordinal))
                 {
                     Flush();
                     inFence = !inFence;

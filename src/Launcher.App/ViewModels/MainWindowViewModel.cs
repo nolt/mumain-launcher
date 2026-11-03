@@ -12,6 +12,9 @@ namespace Launcher.App.ViewModels;
 /// User-facing text comes from the branding resources (see Branding.axaml), so it
 /// is translatable per build.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage(
+    "Design", "CA1001:Types that own disposable fields should be disposable",
+    Justification = "The view model lives as long as the process. Disposing the token source on close could break an update still finishing, for a few bytes freed at exit anyway.")]
 public sealed class MainWindowViewModel : ViewModelBase
 {
     private readonly Func<ClientProfile, ClientUpdater> _updaterFactory;

@@ -17,6 +17,8 @@ public sealed class ClientUpdater
     private readonly string _clientDirectory;
     private readonly string? _executableToMark;
 
+    /// <param name="source">Where the manifest and the client files come from.</param>
+    /// <param name="clientDirectory">Root of the client installation to update.</param>
     /// <param name="executableToMark">
     /// Relative path of a client executable to mark executable (chmod +x) after the
     /// update, for the native Linux client whose downloaded <c>Main</c> ELF would

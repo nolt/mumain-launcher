@@ -3,7 +3,7 @@ using Launcher.Core;
 
 namespace Launcher.Core.Tests;
 
-public class ClientConfigTests : IDisposable
+public sealed class ClientConfigTests : IDisposable
 {
     private const string Sample =
         "[LOGIN]\n" +

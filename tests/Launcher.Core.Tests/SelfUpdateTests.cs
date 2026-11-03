@@ -68,7 +68,7 @@ public class LauncherSelfUpdaterDecisionTests
         Assert.True(LauncherSelfUpdater.NeedsUpdate("2026.06.09", Manifest("2026.06.10")));
 }
 
-public class LauncherSwapTests : IDisposable
+public sealed class LauncherSwapTests : IDisposable
 {
     private readonly string _dir = Directory.CreateTempSubdirectory("swap-test-").FullName;
 

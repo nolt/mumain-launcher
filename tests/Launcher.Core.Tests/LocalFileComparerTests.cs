@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Launcher.Core.Tests;
 
-public class LocalFileComparerTests : IDisposable
+public sealed class LocalFileComparerTests : IDisposable
 {
     private readonly string _clientDir = Directory.CreateTempSubdirectory("comparer-test-").FullName;
 

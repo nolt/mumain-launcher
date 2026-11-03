@@ -9,7 +9,7 @@ namespace Launcher.Core.Tests;
 /// Clean-up of files a newer manifest dropped: what gets deleted, what must never
 /// be deleted, and when the clean-up must not run at all.
 /// </summary>
-public class ObsoleteFilePrunerTests : IDisposable
+public sealed class ObsoleteFilePrunerTests : IDisposable
 {
     private readonly string _clientDir = Directory.CreateTempSubdirectory("pruner-test-").FullName;
 

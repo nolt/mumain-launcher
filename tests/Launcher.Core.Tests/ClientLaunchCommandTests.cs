@@ -116,7 +116,7 @@ public class ClientProfileResolverTests
     }
 }
 
-public class LinuxLaunchConfigTests : IDisposable
+public sealed class LinuxLaunchConfigTests : IDisposable
 {
     private readonly string _dir = Directory.CreateTempSubdirectory("linuxcfg-test-").FullName;
 

@@ -143,7 +143,7 @@ return 0;
 // Heading for a section: the projects behind its packages. Packages of one
 // project share the first part of their id (Avalonia.*, SkiaSharp.*).
 static string Title(IEnumerable<string> usedBy) => string.Join(", ", usedBy
-    .Select(id => id.StartsWith("Microsoft.NETCore.App.") ? ".NET runtime" : id)
+    .Select(id => id.StartsWith("Microsoft.NETCore.App.", StringComparison.Ordinal) ? ".NET runtime" : id)
     .GroupBy(id => id.Split('.')[0])
     .Select(g => g.Distinct().Count() == 1 ? g.First() : g.Key)
     .Distinct());
