@@ -8,8 +8,7 @@ z serwerem patchy przez HTTP(S), a następnie uruchamia klienta.
 
 ![MuMain Launcher — domyślny motyw](docs/assets/screenshot.pl.jpg)
 
-*Podgląd domyślnego motywu. Wszystko, co widać — kolory, tło, nazwa, rozmiar —
-jest konfigurowalne; zobacz [Wygląd / branding](docs/branding.pl.md).*
+*Domyślny motyw w trakcie aktualizacji na Linuksie (przycisk **Wersja klienta…**
 pojawia się tylko tam). Wszystko, co widać — kolory, tło, nazwa, rozmiar — jest
 konfigurowalne; zobacz [Wygląd / branding](docs/branding.pl.md).*
 

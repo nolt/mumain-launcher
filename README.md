@@ -8,8 +8,9 @@ HTTP(S), then starts the client.
 
 ![MuMain Launcher — default theme](docs/assets/screenshot.jpg)
 
-*Preview of the default theme. Everything you see — colours, background, name,
-size — is configurable; see [Branding](docs/branding.md).*
+*The default theme, captured mid-update on Linux (the **Client version…** button
+appears only there). Everything you see — colours, background, name, size — is
+configurable; see [Branding](docs/branding.md).*
 
 ## How updating works
 
