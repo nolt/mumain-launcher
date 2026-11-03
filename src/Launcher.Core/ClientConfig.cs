@@ -12,6 +12,7 @@ namespace Launcher.Core;
 /// </summary>
 public sealed class ClientConfig
 {
+    /// <summary>The client's settings file, in the client root.</summary>
     public const string FileName = "config.ini";
 
     private const string WindowSection = "Window";
@@ -19,6 +20,7 @@ public sealed class ClientConfig
 
     private readonly string _path;
 
+    /// <summary>Points at config.ini in <paramref name="clientDirectory"/>; the file may not exist yet.</summary>
     public ClientConfig(string clientDirectory)
     {
         _path = Path.Combine(clientDirectory, FileName);
@@ -54,7 +56,9 @@ public sealed class ClientConfig
         document.Save(_path);
     }
 
+    /// <summary>Writes numbers culture-independently, as the client expects.</summary>
     private static string Int(int value) => value.ToString(CultureInfo.InvariantCulture);
 
+    /// <summary>Keeps a volume inside the client's 0..10 scale.</summary>
     private static int ClampVolume(int level) => Math.Clamp(level, ClientSettings.MinVolume, ClientSettings.MaxVolume);
 }

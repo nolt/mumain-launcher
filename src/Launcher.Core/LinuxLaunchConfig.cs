@@ -12,7 +12,9 @@ namespace Launcher.Core;
 /// </summary>
 public sealed record LinuxLaunchConfig
 {
+    /// <summary>File name in the client root.</summary>
     public const string FileName = "launcher.local.json";
+    /// <summary>Wine binary used when the file does not name one.</summary>
     public const string DefaultWineCommand = "wine";
 
     // Local to this file so the enum-as-string handling never leaks into the
@@ -40,6 +42,7 @@ public sealed record LinuxLaunchConfig
     /// <summary>Wine prefix to run in. When null, the inherited / default prefix is used.</summary>
     public string? WinePrefix { get; init; }
 
+    /// <summary>Reads launcher.local.json; a missing or malformed file gives the defaults.</summary>
     public static LinuxLaunchConfig Load(string clientDirectory)
     {
         var path = Path.Combine(clientDirectory, FileName);

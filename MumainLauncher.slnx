@@ -1,4 +1,5 @@
 <Solution>
+  <!-- All launcher projects; ./build.sh builds this solution. -->
   <Folder Name="/src/">
     <Project Path="src/Launcher.App/Launcher.App.csproj" />
     <Project Path="src/Launcher.Core/Launcher.Core.csproj" />

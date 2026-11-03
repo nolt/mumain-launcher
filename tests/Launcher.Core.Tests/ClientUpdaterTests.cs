@@ -4,10 +4,12 @@ using Xunit;
 
 namespace Launcher.Core.Tests;
 
+/// <summary>The update flow end to end against an in-memory patch source: what gets downloaded and when it fails.</summary>
 public sealed class ClientUpdaterTests : IDisposable
 {
     private readonly string _clientDir = Directory.CreateTempSubdirectory("launcher-test-").FullName;
 
+    /// <summary>Removes the temporary client directory.</summary>
     public void Dispose() => Directory.Delete(_clientDir, recursive: true);
 
     [Fact]
@@ -91,6 +93,7 @@ public sealed class ClientUpdaterTests : IDisposable
         Assert.Equal(UpdatePhase.Completed, reports[^1].Phase);
     }
 
+    /// <summary>Puts files into the client directory as if a previous update had installed them.</summary>
     private void WriteLocal(Dictionary<string, byte[]> files)
     {
         foreach (var (path, bytes) in files)
@@ -101,5 +104,6 @@ public sealed class ClientUpdaterTests : IDisposable
         }
     }
 
+    /// <summary>UTF-8 bytes of a test string.</summary>
     private static byte[] Bytes(string text) => Encoding.UTF8.GetBytes(text);
 }

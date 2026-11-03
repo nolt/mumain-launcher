@@ -17,6 +17,9 @@ public sealed class SettingsViewModel : ViewModelBase
     private int _soundVolume = ClientSettings.Default.SoundVolume;
     private int _musicVolume = ClientSettings.Default.MusicVolume;
 
+    /// <summary>Creates the settings panel model.</summary>
+    /// <param name="config">The client's config.ini.</param>
+    /// <param name="close">Closes the panel (owned by the main window model).</param>
     public SettingsViewModel(ClientConfig config, Action close)
     {
         _config = config;
@@ -25,34 +28,43 @@ public sealed class SettingsViewModel : ViewModelBase
         CancelCommand = new RelayCommand(close);
     }
 
+    /// <summary>Resolutions offered in the drop-down.</summary>
     public IReadOnlyList<ScreenResolution> Resolutions => ScreenResolutions.All;
 
+    /// <summary>Lowest value of the volume sliders.</summary>
     public int MinVolume => ClientSettings.MinVolume;
 
+    /// <summary>Highest value of the volume sliders.</summary>
     public int MaxVolume => ClientSettings.MaxVolume;
 
+    /// <summary>Writes the values to config.ini and closes the panel.</summary>
     public RelayCommand SaveCommand { get; }
 
+    /// <summary>Closes the panel without saving.</summary>
     public RelayCommand CancelCommand { get; }
 
+    /// <summary>Selected game resolution.</summary>
     public ScreenResolution Resolution
     {
         get => _resolution;
         set => SetField(ref _resolution, value);
     }
 
+    /// <summary>Run the game in a window instead of full screen.</summary>
     public bool Windowed
     {
         get => _windowed;
         set => SetField(ref _windowed, value);
     }
 
+    /// <summary>Sound effects volume.</summary>
     public int SoundVolume
     {
         get => _soundVolume;
         set => SetField(ref _soundVolume, value);
     }
 
+    /// <summary>Music volume.</summary>
     public int MusicVolume
     {
         get => _musicVolume;
@@ -71,6 +83,7 @@ public sealed class SettingsViewModel : ViewModelBase
         MusicVolume = current.MusicVolume;
     }
 
+    /// <summary>Writes the panel values to config.ini and closes the panel.</summary>
     private void Save()
     {
         _config.Write(new ClientSettings(Resolution.Width, Resolution.Height, Windowed, SoundVolume, MusicVolume));

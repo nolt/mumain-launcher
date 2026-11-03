@@ -3,6 +3,9 @@
              x:Class="Launcher.App.App"
              RequestedThemeVariant="Dark">
 
+    <!-- Application-wide resources: the Fluent dark theme plus the branding values
+         (colours, texts, sizes) from Branding/Branding.axaml. -->
+
     <Application.Styles>
         <FluentTheme />
     </Application.Styles>

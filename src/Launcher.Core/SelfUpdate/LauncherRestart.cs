@@ -5,6 +5,7 @@ namespace Launcher.Core.SelfUpdate;
 /// <summary>Starts the freshly swapped-in launcher and exits the current process.</summary>
 public static class LauncherRestart
 {
+    /// <summary>Starts <paramref name="exePath"/> and exits this process; a failed start is logged, not thrown.</summary>
     public static void RestartTo(string exePath)
     {
         try
@@ -19,6 +20,7 @@ public static class LauncherRestart
         Environment.Exit(0);
     }
 
+    /// <summary>How to start the new launcher: via a short delayed helper on Windows, directly elsewhere.</summary>
     private static ProcessStartInfo BuildStartInfo(string exePath)
     {
         var workingDirectory = Path.GetDirectoryName(exePath)!;
@@ -49,6 +51,7 @@ public static class LauncherRestart
         };
     }
 
+    /// <summary>Best effort: notes the failure in launcher-update-error.log next to the launcher.</summary>
     private static void TryLogFailure(string exePath, Exception ex)
     {
         try

@@ -22,10 +22,13 @@ public sealed class LinuxClientModeStore : IClientModeStore
 {
     private readonly string _clientDirectory;
 
+    /// <summary>Uses launcher.local.json in <paramref name="clientDirectory"/>.</summary>
     public LinuxClientModeStore(string clientDirectory) => _clientDirectory = clientDirectory;
 
+    /// <inheritdoc/>
     public ClientMode? Load() => LinuxLaunchConfig.Load(_clientDirectory).Mode;
 
+    /// <inheritdoc/>
     public void Save(ClientMode mode) =>
         (LinuxLaunchConfig.Load(_clientDirectory) with { Mode = mode }).Save(_clientDirectory);
 }

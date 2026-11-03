@@ -1,3 +1,4 @@
+# Kept out of the Docker build context: git history and build outputs.
 .git
 bin
 obj

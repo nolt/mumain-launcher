@@ -5,10 +5,12 @@ using Xunit;
 
 namespace Launcher.Core.Tests;
 
+/// <summary>Deciding whether a local file must be downloaded, and when the cached hash may be trusted.</summary>
 public sealed class LocalFileComparerTests : IDisposable
 {
     private readonly string _clientDir = Directory.CreateTempSubdirectory("comparer-test-").FullName;
 
+    /// <summary>Removes the temporary client directory.</summary>
     public void Dispose() => Directory.Delete(_clientDir, recursive: true);
 
     [Fact]
@@ -83,8 +85,10 @@ public sealed class LocalFileComparerTests : IDisposable
         Assert.Equal(Hash(bytes), entry.Hash);
     }
 
+    /// <summary>A comparer with the cache currently on disk.</summary>
     private LocalFileComparer NewComparer() => new(_clientDir, LocalManifestCache.Load(_clientDir));
 
+    /// <summary>Writes a local file and returns its info (size, timestamp).</summary>
     private FileInfo WriteLocal(string relativePath, byte[] bytes)
     {
         var full = Path.Combine(_clientDir, relativePath.Replace('/', Path.DirectorySeparatorChar));
@@ -93,7 +97,9 @@ public sealed class LocalFileComparerTests : IDisposable
         return new FileInfo(full);
     }
 
+    /// <summary>UTF-8 bytes of a test string.</summary>
     private static byte[] Bytes(string text) => Encoding.UTF8.GetBytes(text);
 
+    /// <summary>Lowercase hex SHA-256, as written in manifests.</summary>
     private static string Hash(byte[] data) => Convert.ToHexStringLower(SHA256.HashData(data));
 }

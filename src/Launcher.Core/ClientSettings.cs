@@ -7,7 +7,9 @@ namespace Launcher.Core;
 /// </summary>
 public sealed record ClientSettings(int Width, int Height, bool Windowed, int SoundVolume, int MusicVolume)
 {
+    /// <summary>Volume off.</summary>
     public const int MinVolume = 0;
+    /// <summary>Full volume on the client's scale.</summary>
     public const int MaxVolume = 10;
 
     /// <summary>Matches the client's own defaults (GameConfigConstants).</summary>

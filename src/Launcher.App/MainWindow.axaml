@@ -14,6 +14,11 @@
         TransparencyLevelHint="Transparent"
         WindowStartupLocation="CenterScreen">
 
+    <!-- The launcher window: background art and title on top, status line, progress
+         bar and buttons at the bottom, plus the settings, About and client-choice
+         overlays. Bound to MainWindowViewModel; colours and texts come from
+         Branding/Branding.axaml. -->
+
     <Window.Styles>
         <!-- Progress bar in brand gold over a dark track. -->
         <Style Selector="ProgressBar">

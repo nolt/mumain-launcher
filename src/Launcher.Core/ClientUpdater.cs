@@ -31,6 +31,11 @@ public sealed class ClientUpdater
         _executableToMark = executableToMark;
     }
 
+    /// <summary>Runs one full update of the client directory.</summary>
+    /// <param name="progress">Receives phase and counter updates for the UI; optional.</param>
+    /// <param name="cancellationToken">Stops the update, e.g. when the window closes.</param>
+    /// <returns>The applied version and how many files were downloaded and removed.</returns>
+    /// <exception cref="UpdateException">The manifest or a file could not be fetched or verified.</exception>
     public async Task<UpdateResult> UpdateAsync(IProgress<UpdateProgress>? progress = null, CancellationToken cancellationToken = default)
     {
         progress?.Report(new UpdateProgress(UpdatePhase.FetchingManifest, null, 0, 0, 0, 0));
@@ -52,6 +57,8 @@ public sealed class ClientUpdater
         return new UpdateResult(manifest.Version, plan.FilesToDownload.Count, removedCount);
     }
 
+    /// <summary>Deletes files the manifest dropped (see <see cref="ObsoleteFilePruner"/>), reporting each one.</summary>
+    /// <returns>How many files were removed.</returns>
     private int RemoveObsoleteFiles(Manifest manifest, LocalManifestCache cache, IProgress<UpdateProgress>? progress, CancellationToken cancellationToken)
     {
         var pruner = new ObsoleteFilePruner(_clientDirectory, cache);
@@ -94,6 +101,7 @@ public sealed class ClientUpdater
             | UnixFileMode.OtherRead | UnixFileMode.OtherExecute);
     }
 
+    /// <summary>Compares every manifest file with the local copy and lists the ones to download.</summary>
     private async Task<UpdatePlan> BuildPlanAsync(Manifest manifest, LocalManifestCache cache, IProgress<UpdateProgress>? progress, CancellationToken cancellationToken)
     {
         var comparer = new LocalFileComparer(_clientDirectory, cache);
@@ -117,6 +125,7 @@ public sealed class ClientUpdater
         return new UpdatePlan(toDownload, totalBytes);
     }
 
+    /// <summary>Downloads the planned files one by one, reporting files and bytes done.</summary>
     private async Task DownloadAsync(UpdatePlan plan, LocalManifestCache cache, IProgress<UpdateProgress>? progress, CancellationToken cancellationToken)
     {
         var downloader = new FileDownloader(_source, _clientDirectory);

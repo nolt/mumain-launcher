@@ -10,12 +10,14 @@ public sealed class LocalFileComparer
     private readonly string _clientDirectory;
     private readonly LocalManifestCache _cache;
 
+    /// <summary>Compares files under <paramref name="clientDirectory"/>, reusing and updating <paramref name="cache"/>.</summary>
     public LocalFileComparer(string clientDirectory, LocalManifestCache cache)
     {
         _clientDirectory = clientDirectory;
         _cache = cache;
     }
 
+    /// <summary>True when the file is missing, has another size, or its hash differs from the manifest.</summary>
     public async Task<bool> NeedsDownloadAsync(ManifestFile file, CancellationToken cancellationToken = default)
     {
         var localPath = ToLocalPath(file.Path);
@@ -35,6 +37,7 @@ public sealed class LocalFileComparer
         return !string.Equals(localHash, file.Hash, StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>Hash of the local file: from the cache if size and timestamp still match, otherwise computed and cached.</summary>
     private async Task<string> GetLocalHashAsync(string localPath, FileInfo info, string relativePath, CancellationToken cancellationToken)
     {
         if (_cache.TryGet(relativePath, out var entry)
@@ -49,6 +52,7 @@ public sealed class LocalFileComparer
         return hash;
     }
 
+    /// <summary>Maps a manifest path ('/' separators) to a path under the client directory.</summary>
     private string ToLocalPath(string relativePath) =>
         Path.Combine(_clientDirectory, relativePath.Replace('/', Path.DirectorySeparatorChar));
 }

@@ -3,6 +3,7 @@ using Xunit;
 
 namespace Launcher.Core.Tests;
 
+/// <summary>Building download URLs from the manifest URL, base URL and file path.</summary>
 public class PatchUrisTests
 {
     [Fact]

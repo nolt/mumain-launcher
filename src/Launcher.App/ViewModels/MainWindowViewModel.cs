@@ -40,6 +40,16 @@ public sealed class MainWindowViewModel : ViewModelBase
     private bool _isClientChoiceOpen;
     private bool _canCancelClientChoice;
 
+    /// <summary>Wires the window to the launcher services built in App.axaml.cs.</summary>
+    /// <param name="updaterFactory">Builds the client updater for the resolved client profile.</param>
+    /// <param name="launcherFactory">Builds the client starter for the resolved client profile.</param>
+    /// <param name="clientModeStore">Remembers the Linux native/Wine choice between runs.</param>
+    /// <param name="isWindows">True on Windows, where there is no client choice.</param>
+    /// <param name="selfUpdater">Checks for and installs a newer launcher before the client update.</param>
+    /// <param name="clientConfig">The client's config.ini, edited by the settings panel.</param>
+    /// <param name="launcherVersion">Launcher version shown in the About panel.</param>
+    /// <param name="closeWindow">Closes the launcher after the client starts.</param>
+    /// <param name="restart">Restarts the launcher after it updated itself.</param>
     public MainWindowViewModel(
         Func<ClientProfile, ClientUpdater> updaterFactory,
         Func<ClientProfile, ClientLauncher> launcherFactory,
@@ -70,32 +80,44 @@ public sealed class MainWindowViewModel : ViewModelBase
         CancelClientChoiceCommand = new RelayCommand(CancelClientChoice);
     }
 
+    /// <summary>Starts the client and closes the launcher; enabled once the update succeeded.</summary>
     public RelayCommand PlayCommand { get; }
 
+    /// <summary>Runs the update again after a failure.</summary>
     public RelayCommand RetryCommand { get; }
 
+    /// <summary>Opens the settings panel (gear icon).</summary>
     public RelayCommand OpenSettingsCommand { get; }
 
+    /// <summary>Opens the About panel ("i" icon).</summary>
     public RelayCommand OpenAboutCommand { get; }
 
+    /// <summary>Picks the native Linux client in the client chooser.</summary>
     public RelayCommand ChooseNativeCommand { get; }
 
+    /// <summary>Picks the Windows client via Wine in the client chooser.</summary>
     public RelayCommand ChooseWineCommand { get; }
 
+    /// <summary>Re-opens the client chooser to switch between native and Wine.</summary>
     public RelayCommand ChangeClientCommand { get; }
 
+    /// <summary>Closes the chooser without changing the client (only when changing, not on first run).</summary>
     public RelayCommand CancelClientChoiceCommand { get; }
 
+    /// <summary>Model of the settings panel.</summary>
     public SettingsViewModel Settings { get; }
 
+    /// <summary>Model of the About / Licenses panel.</summary>
     public AboutViewModel About { get; }
 
+    /// <summary>Whether the settings panel overlay is showing.</summary>
     public bool IsSettingsOpen
     {
         get => _isSettingsOpen;
         private set => SetField(ref _isSettingsOpen, value);
     }
 
+    /// <summary>Whether the About panel overlay is showing.</summary>
     public bool IsAboutOpen
     {
         get => _isAboutOpen;
@@ -122,32 +144,42 @@ public sealed class MainWindowViewModel : ViewModelBase
     /// <summary>The client chooser and its button only exist on Linux; Windows never sees them.</summary>
     public bool IsLinux => !_isWindows;
 
-    // Title area driven by the BrandTitleMode branding resource (Text | Logo | None).
-    // Constant per build, so plain getters (no change notification needed).
+    /// <summary>Whether any title (text or logo) is shown at the top.</summary>
+    /// <remarks>
+    /// The three Show* flags follow the BrandTitleMode branding resource (Text | Logo |
+    /// None). It is constant per build, so they are plain getters without change
+    /// notification.
+    /// </remarks>
     public bool ShowTitleArea => !IsTitleMode("None");
 
+    /// <summary>Whether the server name and subtitle are shown as text.</summary>
     public bool ShowTextTitle => IsTitleMode("Text");
 
+    /// <summary>Whether Assets/logo.png is shown instead of the text title.</summary>
     public bool ShowLogo => IsTitleMode("Logo");
 
+    /// <summary>The status line above the progress bar.</summary>
     public string StatusText
     {
         get => _statusText;
         private set => SetField(ref _statusText, value);
     }
 
+    /// <summary>Progress bar value, 0-100 (downloaded bytes during the download phase).</summary>
     public double ProgressValue
     {
         get => _progressValue;
         private set => SetField(ref _progressValue, value);
     }
 
+    /// <summary>True while the total work is unknown (checking, cleaning up): the bar animates instead.</summary>
     public bool IsProgressIndeterminate
     {
         get => _isProgressIndeterminate;
         private set => SetField(ref _isProgressIndeterminate, value);
     }
 
+    /// <summary>Whether PLAY is enabled; changes refresh <see cref="PlayCommand"/>.</summary>
     public bool CanPlay
     {
         get => _canPlay;
@@ -160,6 +192,7 @@ public sealed class MainWindowViewModel : ViewModelBase
         }
     }
 
+    /// <summary>Whether Retry is enabled; changes refresh <see cref="RetryCommand"/>.</summary>
     public bool CanRetry
     {
         get => _canRetry;
@@ -207,20 +240,24 @@ public sealed class MainWindowViewModel : ViewModelBase
         _launcher = _launcherFactory(profile);
     }
 
+    /// <summary>"Client version…" button: re-open the chooser with Cancel available.</summary>
     private void OpenClientChoice() => OpenClientChoice(canCancel: true);
 
+    /// <summary>Shows the client chooser overlay.</summary>
     private void OpenClientChoice(bool canCancel)
     {
         CanCancelClientChoice = canCancel;
         IsClientChoiceOpen = true;
     }
 
+    /// <summary>Closes the chooser and keeps the current client.</summary>
     private void CancelClientChoice()
     {
         // Only reachable from the "change client" button (never the first-run prompt).
         IsClientChoiceOpen = false;
     }
 
+    /// <summary>Stores the chosen client, rebuilds the updater for it and continues or re-runs the update.</summary>
     private void OnClientChosen(ClientMode mode)
     {
         _clientModeStore.Save(mode);
@@ -240,6 +277,10 @@ public sealed class MainWindowViewModel : ViewModelBase
         }
     }
 
+    /// <summary>
+    /// Self-update first (restarting if a new launcher was installed), then the client
+    /// update; ends with PLAY enabled, or with an error and Retry enabled.
+    /// </summary>
     private async Task RunUpdateAsync()
     {
         CanPlay = false;
@@ -279,6 +320,7 @@ public sealed class MainWindowViewModel : ViewModelBase
         }
     }
 
+    /// <summary>Turns updater progress into the status line and progress bar.</summary>
     private void OnProgress(UpdateProgress progress)
     {
         switch (progress.Phase)
@@ -317,18 +359,21 @@ public sealed class MainWindowViewModel : ViewModelBase
         }
     }
 
+    /// <summary>Opens the settings panel with fresh values from config.ini.</summary>
     private void OpenSettings()
     {
         Settings.Load();
         IsSettingsOpen = true;
     }
 
+    /// <summary>Opens the About panel on its main view.</summary>
     private void OpenAbout()
     {
         About.Reset();
         IsAboutOpen = true;
     }
 
+    /// <summary>Starts the client and closes the launcher; shows an error if the client cannot start.</summary>
     private void Play()
     {
         try
@@ -350,9 +395,11 @@ public sealed class MainWindowViewModel : ViewModelBase
             ? s
             : fallback;
 
+    /// <summary>Fills the placeholders of a branding UI string (see <see cref="Text"/>).</summary>
     private static string Format(string key, string fallback, params object[] args) =>
         string.Format(CultureInfo.CurrentCulture, Text(key, fallback), args);
 
+    /// <summary>Checks the BrandTitleMode branding value (Text | Logo | None).</summary>
     private static bool IsTitleMode(string mode) =>
         string.Equals(Text("BrandTitleMode", "Text"), mode, StringComparison.OrdinalIgnoreCase);
 }

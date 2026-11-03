@@ -1,4 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!-- UI-free launcher logic: manifest, file checks, downloads, clean-up, self-update,
+       client start and config.ini editing. Shared by the GUI, the generator and the tests. -->
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>

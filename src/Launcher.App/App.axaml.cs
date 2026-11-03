@@ -8,13 +8,19 @@ using Launcher.Core.SelfUpdate;
 
 namespace Launcher.App;
 
+/// <summary>
+/// Avalonia application: loads the XAML resources (theme, branding) and wires the
+/// launcher's services into the main window at startup.
+/// </summary>
 public partial class App : Application
 {
+    /// <summary>Loads App.axaml, which pulls in the theme and Branding.axaml.</summary>
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
     }
 
+    /// <summary>Creates the main window once Avalonia is ready.</summary>
     public override void OnFrameworkInitializationCompleted()
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
@@ -25,6 +31,10 @@ public partial class App : Application
         base.OnFrameworkInitializationCompleted();
     }
 
+    /// <summary>
+    /// Composition root: builds the patch source, updater, client starter, self-updater
+    /// and config access from <see cref="LauncherConfig"/>, and hands them to the window.
+    /// </summary>
     private static MainWindow CreateMainWindow()
     {
         var clientDirectory = LauncherConfig.ClientDirectory;

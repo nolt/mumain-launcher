@@ -1,4 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The launcher GUI (Avalonia): the window players see. Published by build.sh as a
+       self-contained single file per platform (win-x64, linux-x64). -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0</TargetFramework>

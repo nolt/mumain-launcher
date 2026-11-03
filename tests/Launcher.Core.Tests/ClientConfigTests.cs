@@ -3,6 +3,7 @@ using Launcher.Core;
 
 namespace Launcher.Core.Tests;
 
+/// <summary>Editing config.ini: managed keys change, every other byte (encoding, line endings, server settings) survives.</summary>
 public sealed class ClientConfigTests : IDisposable
 {
     private const string Sample =
@@ -24,6 +25,7 @@ public sealed class ClientConfigTests : IDisposable
 
     private readonly string _dir = Directory.CreateTempSubdirectory("config-test-").FullName;
 
+    /// <summary>Removes the temporary client directory.</summary>
     public void Dispose() => Directory.Delete(_dir, recursive: true);
 
     [Fact]
@@ -128,12 +130,16 @@ public sealed class ClientConfigTests : IDisposable
         Assert.Contains((byte)0xE9, written); // the original byte is still there, unchanged
     }
 
+    /// <summary>config.ini inside the temporary client directory.</summary>
     private string ConfigPath => Path.Combine(_dir, ClientConfig.FileName);
 
+    /// <summary>Writes raw bytes (Latin-1), so tests control the exact encoding on disk.</summary>
     private void WriteConfig(string content) => File.WriteAllBytes(ConfigPath, Encoding.Latin1.GetBytes(content));
 
+    /// <summary>Reads the file back byte for byte (Latin-1).</summary>
     private string ReadConfig() => Encoding.Latin1.GetString(File.ReadAllBytes(ConfigPath));
 
+    /// <summary>Counts non-overlapping occurrences, to catch duplicated keys.</summary>
     private static int Occurrences(string haystack, string needle)
     {
         var count = 0;

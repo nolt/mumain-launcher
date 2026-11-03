@@ -148,8 +148,10 @@ static string Title(IEnumerable<string> usedBy) => string.Join(", ", usedBy
     .Select(g => g.Distinct().Count() == 1 ? g.First() : g.Key)
     .Distinct());
 
+/// <summary>Data the generator needs beyond the package metadata.</summary>
 partial class Program
 {
+    /// <summary>License files kept in tools/licenses/ for components packages do not ship a license for.</summary>
     static readonly (string File, string UsedBy)[] Extras =
     [
         ("Inter-OFL.txt", "Inter font (inside Avalonia.Fonts.Inter)"),

@@ -19,6 +19,8 @@ public static class CommandLineParser
     /// </summary>
     private static readonly string[] DefaultExcludeGlobs = ["config.ini", "*.log", "imgui.ini"];
 
+    /// <summary>Reads --input, --output, --base-url, --version and --exclude; fills in the defaults.</summary>
+    /// <exception cref="ArgumentException">An option is unknown, lacks its value, or --input is missing.</exception>
     public static CommandLineOptions Parse(IReadOnlyList<string> args)
     {
         string? input = null;

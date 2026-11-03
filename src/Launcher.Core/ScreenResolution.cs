@@ -3,6 +3,7 @@ namespace Launcher.Core;
 /// <summary>A selectable client window resolution.</summary>
 public readonly record struct ScreenResolution(int Width, int Height)
 {
+    /// <summary>Label shown in the resolution drop-down, e.g. "1920 x 1080".</summary>
     public override string ToString() => $"{Width} x {Height}";
 }
 
@@ -12,6 +13,7 @@ public readonly record struct ScreenResolution(int Width, int Height)
 /// </summary>
 public static class ScreenResolutions
 {
+    /// <summary>Every resolution the client supports, in the client's own order.</summary>
     public static readonly IReadOnlyList<ScreenResolution> All =
     [
         new(640, 480),

@@ -6,11 +6,13 @@ namespace Launcher.Core;
 /// </summary>
 public sealed class UpdateException : Exception
 {
+    /// <summary>Creates the exception with a description of what failed.</summary>
     public UpdateException(string message)
         : base(message)
     {
     }
 
+    /// <summary>Creates the exception, keeping the network or I/O error that caused it.</summary>
     public UpdateException(string message, Exception innerException)
         : base(message, innerException)
     {

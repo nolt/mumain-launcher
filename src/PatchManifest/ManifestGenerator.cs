@@ -11,8 +11,10 @@ public sealed class ManifestGenerator
 {
     private readonly CommandLineOptions _options;
 
+    /// <summary>Creates a generator for the parsed command-line options.</summary>
     public ManifestGenerator(CommandLineOptions options) => _options = options;
 
+    /// <summary>Hashes every included file and returns the manifest, sorted by path.</summary>
     public async Task<Manifest> GenerateAsync(CancellationToken cancellationToken = default)
     {
         var files = new List<ManifestFile>();
@@ -32,6 +34,7 @@ public sealed class ManifestGenerator
         return new Manifest(_options.Version, DateTime.UtcNow, _options.BaseUrl, files);
     }
 
+    /// <summary>All files under the input directory, minus the excluded ones.</summary>
     private IEnumerable<string> EnumerateIncludedFiles()
     {
         var all = Directory.EnumerateFiles(_options.InputDirectory, "*", SearchOption.AllDirectories);
@@ -46,6 +49,7 @@ public sealed class ManifestGenerator
         }
     }
 
+    /// <summary>True for the output manifest itself and for file names matching an exclude glob.</summary>
     private bool IsExcluded(string filePath)
     {
         // Never include the manifest we are about to write, even if it sits inside the input.
@@ -66,12 +70,14 @@ public sealed class ManifestGenerator
         return false;
     }
 
+    /// <summary>Path relative to the input directory, with '/' separators as the launcher expects.</summary>
     private string ToRelativeUrlPath(string filePath)
     {
         var relative = Path.GetRelativePath(_options.InputDirectory, filePath);
         return relative.Replace('\\', '/');
     }
 
+    /// <summary>Compares two paths the way the file system does (case-insensitive on Windows).</summary>
     private static bool PathsEqual(string a, string b)
     {
         var comparison = OperatingSystem.IsWindows()

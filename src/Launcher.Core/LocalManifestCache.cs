@@ -22,21 +22,25 @@ public sealed class LocalManifestCache
     private readonly string _cacheFilePath;
     private readonly Dictionary<string, Entry> _entries;
 
+    /// <summary>Wraps the entries read from (and later saved to) <paramref name="cacheFilePath"/>.</summary>
     private LocalManifestCache(string cacheFilePath, Dictionary<string, Entry> entries)
     {
         _cacheFilePath = cacheFilePath;
         _entries = entries;
     }
 
+    /// <summary>Reads local-state.json from the client directory; missing or corrupt means an empty cache.</summary>
     public static LocalManifestCache Load(string clientDirectory)
     {
         var path = Path.Combine(clientDirectory, CacheFileName);
         return new LocalManifestCache(path, ReadEntries(path));
     }
 
+    /// <summary>Looks up the cached hash of a client-relative path.</summary>
     public bool TryGet(string relativePath, out Entry entry) =>
         _entries.TryGetValue(relativePath, out entry!);
 
+    /// <summary>Records (or replaces) the hash of a file.</summary>
     public void Set(string relativePath, Entry entry) => _entries[relativePath] = entry;
 
     /// <summary>Forgets a file, e.g. after <see cref="ObsoleteFilePruner"/> deleted it.</summary>
@@ -48,12 +52,14 @@ public sealed class LocalManifestCache
     /// </summary>
     public IReadOnlyCollection<string> Paths => _entries.Keys;
 
+    /// <summary>Writes the cache back to local-state.json.</summary>
     public async Task SaveAsync(CancellationToken cancellationToken = default)
     {
         var json = JsonSerializer.Serialize(_entries);
         await File.WriteAllTextAsync(_cacheFilePath, json, cancellationToken);
     }
 
+    /// <summary>Parses the cache file, tolerating a missing or corrupt one.</summary>
     private static Dictionary<string, Entry> ReadEntries(string path)
     {
         if (!File.Exists(path))
@@ -74,5 +80,6 @@ public sealed class LocalManifestCache
         }
     }
 
+    /// <summary>Paths are case-sensitive keys, exactly as written in the manifest.</summary>
     private static Dictionary<string, Entry> Empty() => new(StringComparer.Ordinal);
 }

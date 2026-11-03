@@ -13,6 +13,7 @@ internal sealed class FakePatchSource : IPatchSource
     private readonly string _version;
     private readonly string _baseUrl;
 
+    /// <summary>Serves <paramref name="files"/>; the manifest is derived from them.</summary>
     public FakePatchSource(Dictionary<string, byte[]> files, string version = "test", string baseUrl = "files/")
     {
         _files = files;
@@ -26,6 +27,7 @@ internal sealed class FakePatchSource : IPatchSource
     /// <summary>Paths whose served bytes are deliberately corrupted, to trigger hash mismatch.</summary>
     public HashSet<string> CorruptPaths { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>Builds a manifest of all files, sorted by path like the real generator.</summary>
     public Task<Manifest> GetManifestAsync(CancellationToken cancellationToken = default)
     {
         var files = _files
@@ -35,6 +37,7 @@ internal sealed class FakePatchSource : IPatchSource
         return Task.FromResult(new Manifest(_version, DateTime.UtcNow, _baseUrl, files));
     }
 
+    /// <summary>Returns the file bytes, corrupted for paths listed in <see cref="CorruptPaths"/>.</summary>
     public Task<Stream> OpenFileAsync(ManifestFile file, CancellationToken cancellationToken = default)
     {
         OpenCount++;
@@ -47,5 +50,6 @@ internal sealed class FakePatchSource : IPatchSource
         return Task.FromResult<Stream>(new MemoryStream(bytes, writable: false));
     }
 
+    /// <summary>Lowercase hex SHA-256, as written in manifests.</summary>
     public static string Hash(byte[] data) => Convert.ToHexStringLower(SHA256.HashData(data));
 }

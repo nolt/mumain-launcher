@@ -12,12 +12,14 @@ public sealed class HttpPatchSource : IPatchSource
     private readonly Uri _manifestUrl;
     private string? _baseUrl;
 
+    /// <summary>Reads the manifest from <paramref name="manifestUrl"/>; files resolve relative to it.</summary>
     public HttpPatchSource(HttpClient httpClient, string manifestUrl)
     {
         _httpClient = httpClient;
         _manifestUrl = new Uri(manifestUrl);
     }
 
+    /// <inheritdoc/>
     public async Task<Manifest> GetManifestAsync(CancellationToken cancellationToken = default)
     {
         try
@@ -34,6 +36,7 @@ public sealed class HttpPatchSource : IPatchSource
         }
     }
 
+    /// <inheritdoc/>
     public async Task<Stream> OpenFileAsync(ManifestFile file, CancellationToken cancellationToken = default)
     {
         if (_baseUrl is null)

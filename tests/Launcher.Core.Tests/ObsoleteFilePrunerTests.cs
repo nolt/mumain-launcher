@@ -13,6 +13,7 @@ public sealed class ObsoleteFilePrunerTests : IDisposable
 {
     private readonly string _clientDir = Directory.CreateTempSubdirectory("pruner-test-").FullName;
 
+    /// <summary>Removes the temporary client directory.</summary>
     public void Dispose() => Directory.Delete(_clientDir, recursive: true);
 
     [Fact]
@@ -184,9 +185,11 @@ public sealed class ObsoleteFilePrunerTests : IDisposable
         Assert.DoesNotContain("gone.dat", cache.Paths);
     }
 
+    /// <summary>Runs a full update against a patch source serving exactly <paramref name="files"/>.</summary>
     private Task<UpdateResult> UpdateAsync(Dictionary<string, byte[]> files) =>
         new ClientUpdater(new FakePatchSource(files), _clientDir).UpdateAsync();
 
+    /// <summary>A manifest listing the given paths (hash and size do not matter here).</summary>
     private static Manifest ManifestOf(params string[] paths) =>
         new("test", DateTime.UtcNow, "", paths.Select(p => new ManifestFile(p, "hash", 1)).ToList());
 
@@ -197,6 +200,7 @@ public sealed class ObsoleteFilePrunerTests : IDisposable
         File.WriteAllText(Path.Combine(_clientDir, "local-state.json"), JsonSerializer.Serialize(entries));
     }
 
+    /// <summary>Creates a file the player made, outside any manifest.</summary>
     private void WriteLocal(string relativePath, string content)
     {
         var full = Local(relativePath);
@@ -204,8 +208,10 @@ public sealed class ObsoleteFilePrunerTests : IDisposable
         File.WriteAllText(full, content);
     }
 
+    /// <summary>Absolute path of a client-relative path.</summary>
     private string Local(string relativePath) =>
         Path.Combine(_clientDir, relativePath.Replace('/', Path.DirectorySeparatorChar));
 
+    /// <summary>UTF-8 bytes of a test string.</summary>
     private static byte[] Bytes(string text) => Encoding.UTF8.GetBytes(text);
 }

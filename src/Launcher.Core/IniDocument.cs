@@ -19,6 +19,7 @@ internal sealed class IniDocument
     private readonly Encoding _encoding;
     private readonly byte[] _preamble;
 
+    /// <summary>Holds the parsed lines plus everything needed to write them back byte for byte.</summary>
     private IniDocument(List<string> lines, string eol, bool trailingNewline, Encoding encoding, byte[] preamble)
     {
         _lines = lines;
@@ -28,9 +29,11 @@ internal sealed class IniDocument
         _preamble = preamble;
     }
 
+    /// <summary>A new, empty document (UTF-8 without BOM, LF line endings) for a missing config.ini.</summary>
     public static IniDocument Empty() =>
         new([], "\n", trailingNewline: true, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false), []);
 
+    /// <summary>Reads <paramref name="path"/>, detecting its BOM/encoding and line endings so <see cref="Save"/> can reproduce them.</summary>
     public static IniDocument Load(string path)
     {
         var bytes = File.ReadAllBytes(path);
@@ -71,6 +74,7 @@ internal sealed class IniDocument
         return new IniDocument(lines, eol, trailingNewline, encoding, preamble);
     }
 
+    /// <summary>Writes the document back with the original encoding, BOM and line endings.</summary>
     public void Save(string path)
     {
         var joined = string.Join(_eol, _lines);
@@ -88,12 +92,14 @@ internal sealed class IniDocument
         stream.Write(_encoding.GetBytes(joined));
     }
 
+    /// <summary>Reads an integer key; returns <paramref name="fallback"/> when it is missing or not a number.</summary>
     public int GetInt(string section, string key, int fallback) =>
         Get(section, key) is { } raw
         && int.TryParse(raw.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value)
             ? value
             : fallback;
 
+    /// <summary>Reads a boolean key ("1" or "true"); returns <paramref name="fallback"/> when it is missing.</summary>
     public bool GetBool(string section, string key, bool fallback)
     {
         if (Get(section, key) is not { } raw)
@@ -105,6 +111,10 @@ internal sealed class IniDocument
         return raw == "1" || raw.Equals("true", StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>
+    /// Sets a key: replaces only the value part of an existing line, appends the key to
+    /// its section, or appends a new section at the end of the file.
+    /// </summary>
     public void Set(string section, string key, string value)
     {
         var (start, end) = SectionRange(section);
@@ -133,6 +143,7 @@ internal sealed class IniDocument
         _lines.Insert(end, $"{key}={value}");
     }
 
+    /// <summary>Raw value of a key (case-insensitive), or null if the section or key is missing.</summary>
     private string? Get(string section, string key)
     {
         var (start, end) = SectionRange(section);
@@ -183,6 +194,7 @@ internal sealed class IniDocument
         return (header + 1, end);
     }
 
+    /// <summary>Recognises a "[Section]" line and returns its name.</summary>
     private static bool IsSectionHeader(string line, out string name)
     {
         var trimmed = line.Trim();
@@ -196,6 +208,7 @@ internal sealed class IniDocument
         return false;
     }
 
+    /// <summary>Splits a "key=value" line; comments (; #) and section headers are not keys.</summary>
     private static bool TryParseKey(string line, out string key, out string value)
     {
         key = string.Empty;

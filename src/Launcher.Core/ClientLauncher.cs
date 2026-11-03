@@ -9,12 +9,18 @@ public sealed class ClientLauncher
     private readonly string _clientDirectory;
     private readonly string _executableName;
 
+    /// <summary>Prepares to start <paramref name="executableName"/> from <paramref name="clientDirectory"/>.</summary>
     public ClientLauncher(string clientDirectory, string executableName)
     {
         _clientDirectory = clientDirectory;
         _executableName = executableName;
     }
 
+    /// <summary>
+    /// Starts the client: directly on Windows and for the native Linux build, through
+    /// Wine otherwise (settings from launcher.local.json). Does not wait for it to exit.
+    /// </summary>
+    /// <exception cref="ClientLaunchException">The executable or Wine could not be started.</exception>
     public void Launch()
     {
         var isWindows = OperatingSystem.IsWindows();
@@ -48,6 +54,7 @@ public sealed class ClientLauncher
         }
     }
 
+    /// <summary>Builds an error message with the most likely fix for this platform and client.</summary>
     private static string DescribeFailure(string fileName, bool isWindows, ClientMode? mode)
     {
         if (isWindows)

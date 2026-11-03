@@ -1,4 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Command-line generator of the patch manifest (version.json); run it with
+       "./build.sh manifest" (options: see docs/releasing-updates.md). -->
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>

@@ -8,7 +8,9 @@ namespace Launcher.Core.SelfUpdate;
 /// </summary>
 public static class LauncherSwap
 {
+    /// <summary>Suffix of the previous binary, kept until the next start cleans it up.</summary>
     public const string OldSuffix = ".old";
+    /// <summary>Suffix of the downloaded binary waiting to be swapped in.</summary>
     public const string NewSuffix = ".new";
 
     /// <summary>Path the new binary must be written to before <see cref="Apply"/>.</summary>
@@ -31,6 +33,7 @@ public static class LauncherSwap
     /// <summary>Removes the leftover <c>.old</c> binary from a previous self-update.</summary>
     public static void CleanupOld(string currentExePath) => DeleteIfExists(currentExePath + OldSuffix);
 
+    /// <summary>Removes a file if it exists.</summary>
     private static void DeleteIfExists(string path)
     {
         if (File.Exists(path))

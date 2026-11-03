@@ -5,6 +5,7 @@ using Xunit;
 
 namespace Launcher.Core.Tests;
 
+/// <summary>Runtime ids used to pick the launcher binary.</summary>
 public class RuntimePlatformTests
 {
     [Fact]
@@ -14,6 +15,7 @@ public class RuntimePlatformTests
     public void RidFor_NonWindows_IsLinuxX64() => Assert.Equal("linux-x64", RuntimePlatform.RidFor(isWindows: false));
 }
 
+/// <summary>Reading and writing launcher.json.</summary>
 public class LauncherManifestSerializerTests
 {
     [Fact]
@@ -54,8 +56,10 @@ public class LauncherManifestSerializerTests
     }
 }
 
+/// <summary>When the launcher decides to update itself.</summary>
 public class LauncherSelfUpdaterDecisionTests
 {
+    /// <summary>A launcher.json with the given version and one Windows binary.</summary>
     private static LauncherManifest Manifest(string version) =>
         new(version, new() { ["win-x64"] = new LauncherFile("Launcher.App.exe", "aa", 10) });
 
@@ -68,10 +72,12 @@ public class LauncherSelfUpdaterDecisionTests
         Assert.True(LauncherSelfUpdater.NeedsUpdate("2026.06.09", Manifest("2026.06.10")));
 }
 
+/// <summary>Swapping the running binary for the downloaded one and cleaning up afterwards.</summary>
 public sealed class LauncherSwapTests : IDisposable
 {
     private readonly string _dir = Directory.CreateTempSubdirectory("swap-test-").FullName;
 
+    /// <summary>Removes the temporary directory.</summary>
     public void Dispose() => Directory.Delete(_dir, recursive: true);
 
     [Fact]

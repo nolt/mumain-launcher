@@ -3,6 +3,7 @@ using Xunit;
 
 namespace Launcher.Core.Tests;
 
+/// <summary>Splitting the license texts into paragraphs for the About panel.</summary>
 public class LicenseTextTests
 {
     [Fact]

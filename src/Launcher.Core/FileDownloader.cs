@@ -16,6 +16,7 @@ public sealed class FileDownloader
     private readonly IPatchSource _source;
     private readonly string _clientDirectory;
 
+    /// <summary>Downloads from <paramref name="source"/> into <paramref name="clientDirectory"/>.</summary>
     public FileDownloader(IPatchSource source, string clientDirectory)
     {
         _source = source;
@@ -50,6 +51,7 @@ public sealed class FileDownloader
         throw lastError ?? new UpdateException($"Failed to download {file.Path}.");
     }
 
+    /// <summary>One attempt: download to a temp file, check the hash, then move it over the target.</summary>
     private async Task DownloadOnceAsync(ManifestFile file, string targetPath, IProgress<long>? currentFileBytes, CancellationToken cancellationToken)
     {
         var tempPath = targetPath + TempSuffix;
@@ -69,6 +71,8 @@ public sealed class FileDownloader
         }
     }
 
+    /// <summary>Streams the file into <paramref name="tempPath"/>, hashing it on the way.</summary>
+    /// <returns>Lowercase hex SHA-256 of the received bytes.</returns>
     private async Task<string> WriteToTempAsync(ManifestFile file, string tempPath, IProgress<long>? currentFileBytes, CancellationToken cancellationToken)
     {
         await using var remote = await _source.OpenFileAsync(file, cancellationToken);
@@ -89,6 +93,7 @@ public sealed class FileDownloader
         return Convert.ToHexStringLower(hasher.GetHashAndReset());
     }
 
+    /// <summary>Removes a leftover temp file, if any.</summary>
     private static void DeleteIfExists(string path)
     {
         if (File.Exists(path))
@@ -97,6 +102,7 @@ public sealed class FileDownloader
         }
     }
 
+    /// <summary>Maps a manifest path ('/' separators) to a path under the client directory.</summary>
     private string ToLocalPath(string relativePath) =>
         Path.Combine(_clientDirectory, relativePath.Replace('/', Path.DirectorySeparatorChar));
 }

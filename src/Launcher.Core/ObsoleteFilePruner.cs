@@ -112,6 +112,7 @@ public sealed class ObsoleteFilePruner
         return true;
     }
 
+    /// <summary>Rejects odd or escaping paths, protected files and the running launcher.</summary>
     private bool IsSafeToDelete(string relativePath)
     {
         if (string.IsNullOrWhiteSpace(relativePath)
@@ -160,6 +161,7 @@ public sealed class ObsoleteFilePruner
         }
     }
 
+    /// <summary>Absolute, normalised path of a client-relative manifest path.</summary>
     private string ToFullPath(string relativePath) =>
         Path.GetFullPath(Path.Combine(_clientDirectory, relativePath.Replace('/', Path.DirectorySeparatorChar)));
 }

@@ -11,6 +11,7 @@ public readonly record struct LicenseParagraph(string Text, bool IsHeading);
 /// </summary>
 public static class LicenseText
 {
+    /// <summary>Splits the given documents, in order, into display paragraphs.</summary>
     public static IReadOnlyList<LicenseParagraph> Split(params string[] documents)
     {
         var paragraphs = new List<LicenseParagraph>();

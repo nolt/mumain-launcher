@@ -3,6 +3,7 @@ using Xunit;
 
 namespace Launcher.Core.Tests;
 
+/// <summary>How the client is started on each platform: directly, natively on Linux, or through Wine.</summary>
 public class ClientLaunchCommandTests
 {
     [Fact]
@@ -83,6 +84,7 @@ public class ClientLaunchCommandTests
     }
 }
 
+/// <summary>Which manifest and executable each platform and client choice resolves to.</summary>
 public class ClientProfileResolverTests
 {
     [Theory]
@@ -116,10 +118,12 @@ public class ClientProfileResolverTests
     }
 }
 
+/// <summary>Reading and writing launcher.local.json, including the client choice.</summary>
 public sealed class LinuxLaunchConfigTests : IDisposable
 {
     private readonly string _dir = Directory.CreateTempSubdirectory("linuxcfg-test-").FullName;
 
+    /// <summary>Removes the temporary client directory.</summary>
     public void Dispose() => Directory.Delete(_dir, recursive: true);
 
     [Fact]

@@ -24,6 +24,7 @@ public static class PatchUris
     public static Uri ResolveSiblingUri(Uri manifestUrl, string filePath) =>
         new(manifestUrl, EscapeRelativePath(filePath));
 
+    /// <summary>Adds the '/' that makes a base URL resolve as a folder, not a file.</summary>
     private static string EnsureTrailingSlash(string baseUrl)
     {
         // An empty base URL means the files sit next to the manifest itself.
@@ -35,6 +36,7 @@ public static class PatchUris
         return baseUrl.EndsWith('/') ? baseUrl : baseUrl + "/";
     }
 
+    /// <summary>URL-escapes each path segment but keeps the '/' separators.</summary>
     private static string EscapeRelativePath(string filePath)
     {
         var segments = filePath.Split('/');

@@ -19,6 +19,12 @@ public sealed class LauncherSelfUpdater
     private readonly string _currentExePath;
     private readonly string _rid;
 
+    /// <summary>Configures the self-update check.</summary>
+    /// <param name="httpClient">Shared HTTP client.</param>
+    /// <param name="manifestUrl">URL of launcher.json on the patch host.</param>
+    /// <param name="currentVersion">Version of the running launcher.</param>
+    /// <param name="currentExePath">Path of the running launcher binary, replaced on update.</param>
+    /// <param name="rid">Runtime id (win-x64 / linux-x64) selecting the binary in launcher.json.</param>
     public LauncherSelfUpdater(HttpClient httpClient, string manifestUrl, string currentVersion, string currentExePath, string rid)
     {
         _httpClient = httpClient;
@@ -61,15 +67,21 @@ public sealed class LauncherSelfUpdater
         }
     }
 
+    /// <summary>
+    /// True when the published version differs from the running one. Any difference
+    /// counts, so publishing an older version rolls players back.
+    /// </summary>
     public static bool NeedsUpdate(string currentVersion, LauncherManifest manifest) =>
         !string.Equals(currentVersion, manifest.Version, StringComparison.Ordinal);
 
+    /// <summary>Downloads and parses launcher.json.</summary>
     private async Task<LauncherManifest?> FetchManifestAsync(CancellationToken cancellationToken)
     {
         var json = await _httpClient.GetStringAsync(_manifestUrl, cancellationToken);
         return LauncherManifestSerializer.Deserialize(json);
     }
 
+    /// <summary>Downloads the new binary next to the current one (.new) and checks its hash.</summary>
     private async Task DownloadVerifiedAsync(LauncherFile file, CancellationToken cancellationToken)
     {
         var uri = PatchUris.ResolveSiblingUri(_manifestUrl, file.Path);
@@ -92,6 +104,7 @@ public sealed class LauncherSelfUpdater
         MakeExecutableIfNeeded(newPath);
     }
 
+    /// <summary>Restores the exec bit on Linux (Windows needs nothing).</summary>
     private static void MakeExecutableIfNeeded(string path)
     {
         if (OperatingSystem.IsWindows())
@@ -107,6 +120,7 @@ public sealed class LauncherSelfUpdater
             | UnixFileMode.OtherRead | UnixFileMode.OtherExecute);
     }
 
+    /// <summary>Removes a leftover file, if any.</summary>
     private static void DeleteIfExists(string path)
     {
         if (File.Exists(path))

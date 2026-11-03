@@ -1,8 +1,12 @@
+// PatchManifest - writes the patch manifest (version.json) for a client release.
+// Scans --input, hashes every file (SHA-256) and writes the manifest the launcher
+// downloads. Run through ./build.sh manifest --input <dir>; see docs/releasing-updates.md.
 using Launcher.Core;
 using PatchManifest;
 
 return await Run(args);
 
+// Parses the arguments, generates the manifest and writes it; returns the process exit code.
 static async Task<int> Run(string[] args)
 {
     CommandLineOptions options;
@@ -39,6 +43,7 @@ static async Task<int> Run(string[] args)
     return 0;
 }
 
+// Prints version, file count, total size and output path.
 static void PrintSummary(Manifest manifest, string outputFile)
 {
     long totalBytes = 0;
@@ -52,6 +57,7 @@ static void PrintSummary(Manifest manifest, string outputFile)
     Console.WriteLine($"Manifest:   {outputFile}");
 }
 
+// Prints the command-line help to stderr.
 static void PrintUsage()
 {
     Console.Error.WriteLine(
