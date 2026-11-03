@@ -44,7 +44,7 @@ fully isolated to `Launcher.App`:
 
 - **Central branding file** `Branding/Branding.axaml` — server name, subtitle,
   window size, and all colours as editable values. One file to rebrand.
-- **Background art** `Assets/background.jpg` (currently the website's `mubg.jpg`),
+- **Background art** `Assets/background.jpg` (the website's `mubg` art, upscaled ×4 to 2560×2048),
   embedded as `AvaloniaResource`, drawn `UniformToFill`. Swap the file to rebrand.
 - **Layout** — background image, dark scrim + gold title/subtitle on top, bottom
   panel (`rgba(20,20,20,.7)` with a gold top border) holding status, a gold
