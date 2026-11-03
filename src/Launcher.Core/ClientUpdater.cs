@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 namespace Launcher.Core;
 
 /// <summary>
@@ -129,28 +131,36 @@ public sealed class ClientUpdater
     private async Task DownloadAsync(UpdatePlan plan, LocalManifestCache cache, IProgress<UpdateProgress>? progress, CancellationToken cancellationToken)
     {
         var downloader = new FileDownloader(_source, _clientDirectory);
+        var meter = new TransferRateMeter();
+        var clock = Stopwatch.StartNew();
         long completedBytes = 0;
         var completedFiles = 0;
+
+        // Every byte report also feeds the speed meter, so the status line can show
+        // speed and time left next to the counters.
+        UpdateProgress Downloading(string path, long bytesDone)
+        {
+            meter.Record(clock.Elapsed, bytesDone);
+            return new UpdateProgress(
+                UpdatePhase.Downloading, path,
+                completedFiles, plan.FilesToDownload.Count,
+                bytesDone, plan.TotalBytes,
+                meter.BytesPerSecond, meter.EstimateRemaining(plan.TotalBytes - bytesDone));
+        }
 
         foreach (var file in plan.FilesToDownload)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
             var bytesBeforeThisFile = completedBytes;
-            var fileProgress = new Progress<long>(current => progress?.Report(new UpdateProgress(
-                UpdatePhase.Downloading, file.Path,
-                completedFiles, plan.FilesToDownload.Count,
-                bytesBeforeThisFile + current, plan.TotalBytes)));
+            var fileProgress = new Progress<long>(current => progress?.Report(Downloading(file.Path, bytesBeforeThisFile + current)));
 
             await downloader.DownloadAsync(file, fileProgress, cancellationToken);
             RememberDownloaded(file, cache);
 
             completedBytes += file.Size;
             completedFiles++;
-            progress?.Report(new UpdateProgress(
-                UpdatePhase.Downloading, file.Path,
-                completedFiles, plan.FilesToDownload.Count,
-                completedBytes, plan.TotalBytes));
+            progress?.Report(Downloading(file.Path, completedBytes));
         }
     }
 

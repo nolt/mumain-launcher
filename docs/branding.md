@@ -144,6 +144,8 @@ them in place. Example (Polish):
 <x:String x:Key="UiPlay">GRAJ</x:String>
 <x:String x:Key="UiRetry">Ponów</x:String>
 <x:String x:Key="UiDownloading">Pobieranie {0}/{1}  ({2} / {3})</x:String>
+<x:String x:Key="UiDownloadSpeed">{0}/s</x:String>
+<x:String x:Key="UiTimeLeft">zostało {0}</x:String>
 <x:String x:Key="UiCleaningUp">Usuwanie starych plików… {0}/{1}</x:String>
 ```
 

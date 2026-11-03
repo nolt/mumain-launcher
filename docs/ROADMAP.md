@@ -30,6 +30,10 @@ production.
    (`ObsoleteFilePruner`). Guards: protected player files, paths confined to the
    client directory, skipped on an empty manifest or when it would delete more than
    it keeps. Rules in `releasing-updates.md`.
+9. **Download speed and time left** — the status line adds "· 5.2 MB/s · 3 min left"
+   while downloading (`TransferRateMeter`, 5 s sliding average; `TimeLeftFormatter`
+   rounds up). Separate branding strings `UiDownloadSpeed` / `UiTimeLeft`, so
+   older translations of `UiDownloading` keep working.
 
 Plus fixes from testing: native libraries embedded in the single file
 (`IncludeNativeLibrariesForSelfExtract` + compression, ~47 MB), client executable

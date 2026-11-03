@@ -344,7 +344,8 @@ public sealed class MainWindowViewModel : ViewModelBase
                 StatusText = Format("UiDownloading", "Downloading {0}/{1}  ({2} / {3})",
                     progress.FilesCompleted, progress.FilesTotal,
                     ByteSizeFormatter.Format(progress.BytesCompleted),
-                    ByteSizeFormatter.Format(progress.BytesTotal));
+                    ByteSizeFormatter.Format(progress.BytesTotal))
+                    + DownloadRateSuffix(progress);
                 break;
 
             case UpdatePhase.CleaningUp:
@@ -357,6 +358,27 @@ public sealed class MainWindowViewModel : ViewModelBase
                 ProgressValue = 100;
                 break;
         }
+    }
+
+    /// <summary>
+    /// "  ·  5.2 MB/s  ·  3 min left" after the download counters, each part only once
+    /// it is known. Separate branding strings (not extra placeholders in
+    /// UiDownloading), so translations made before this existed keep working.
+    /// </summary>
+    private static string DownloadRateSuffix(UpdateProgress progress)
+    {
+        var suffix = string.Empty;
+        if (progress.BytesPerSecond > 0)
+        {
+            suffix += "  ·  " + Format("UiDownloadSpeed", "{0}/s", ByteSizeFormatter.Format((long)progress.BytesPerSecond));
+        }
+
+        if (progress.TimeRemaining is { } left)
+        {
+            suffix += "  ·  " + Format("UiTimeLeft", "{0} left", TimeLeftFormatter.Format(left));
+        }
+
+        return suffix;
     }
 
     /// <summary>Opens the settings panel with fresh values from config.ini.</summary>

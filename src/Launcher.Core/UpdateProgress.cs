@@ -21,10 +21,23 @@ public enum UpdatePhase
 /// <see cref="UpdatePhase.CheckingFiles"/>, <see cref="UpdatePhase.Downloading"/> and
 /// <see cref="UpdatePhase.CleaningUp"/> (files deleted so far / files to delete).
 /// </summary>
+/// <param name="Phase">Current stage.</param>
+/// <param name="CurrentFile">Manifest path being processed, if any.</param>
+/// <param name="FilesCompleted">Files finished in this stage.</param>
+/// <param name="FilesTotal">Files in this stage.</param>
+/// <param name="BytesCompleted">Bytes downloaded so far.</param>
+/// <param name="BytesTotal">Bytes to download in total.</param>
+/// <param name="BytesPerSecond">
+/// Download speed averaged over the last few seconds (<see cref="TransferRateMeter"/>);
+/// 0 while not known yet or outside the download phase.
+/// </param>
+/// <param name="TimeRemaining">Estimated time to finish the download; null while the speed is unknown.</param>
 public sealed record UpdateProgress(
     UpdatePhase Phase,
     string? CurrentFile,
     int FilesCompleted,
     int FilesTotal,
     long BytesCompleted,
-    long BytesTotal);
+    long BytesTotal,
+    double BytesPerSecond = 0,
+    TimeSpan? TimeRemaining = null);
