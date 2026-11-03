@@ -90,8 +90,9 @@ Both fields are optional, and this file is yours — the updater never touches i
 
 ## Notes
 
-- The launcher **never deletes** your files and never overwrites your
-  `config.ini`, logs or settings — it only adds and updates client files.
+- The launcher **never deletes or overwrites your own files** — `config.ini`,
+  logs, screenshots, settings. It only adds and updates client files, and removes
+  client files the server dropped from a release (*Removing old files…*).
 - If you see **"Could not download the patch manifest"**, see
   [Troubleshooting](troubleshooting.md) — on Linux the most common cause is
   accidentally running it through Wine instead of directly.

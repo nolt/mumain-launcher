@@ -19,13 +19,16 @@ size — is configurable; see [Branding](docs/branding.md).*
    or changed, verifying the hash of every download.
 3. It launches the client — directly on Windows, via Wine on Linux.
 
-The launcher never deletes local files; it only adds and updates. Files such as
-`config.ini`, logs and caches are therefore left untouched.
+After a successful update the launcher deletes the client files a newer release
+no longer lists — only files it installed itself from an earlier manifest (it keeps
+a record in `local-state.json`). Files such as `config.ini`, logs and screenshots
+were never in a manifest, so they are left untouched. See
+[Removing files from the client](docs/releasing-updates.md#removing-files-from-the-client).
 
 On Linux the player chooses once, in the launcher, between the **native** client
 (`Main` + `.so`, from `version-linux.json`) run directly and the **Windows** client
 via Wine (from `version.json`). The two share their `Data/` assets, so switching
-re-downloads only the differing binaries. See the [Player guide](docs/player-guide.md).
+re-downloads only the differing binaries (and removes the other client's ones). See the [Player guide](docs/player-guide.md).
 
 ## Projects
 

@@ -24,6 +24,12 @@ production.
    `Data/` assets, and Windows never branches (always `Main.exe`). Changeable with the
    **Client version…** button; the downloaded native `Main` is marked executable after
    the update.
+8. **Removing dropped files** — after a successful update, files the launcher
+   installed from an earlier manifest (tracked in `local-state.json`) that the new
+   manifest no longer lists are deleted, with empty directories
+   (`ObsoleteFilePruner`). Guards: protected player files, paths confined to the
+   client directory, skipped on an empty manifest or when it would delete more than
+   it keeps. Rules in `releasing-updates.md`.
 
 Plus fixes from testing: native libraries embedded in the single file
 (`IncludeNativeLibrariesForSelfExtract` + compression, ~47 MB), client executable

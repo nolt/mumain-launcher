@@ -36,7 +36,10 @@ What the generator deliberately leaves out (so the launcher never overwrites a
 player's own files): `config.ini`, `*.log`, `imgui.ini`, and the manifest itself.
 `config.ini.template` *is* included — it ships with the client.
 
-The launcher only adds and updates files listed here; it never deletes anything.
+The launcher adds and updates the files listed here. A file an earlier manifest
+listed and this one no longer does is deleted after a successful update, if the
+launcher installed it — see
+[Removing files from the client](releasing-updates.md#removing-files-from-the-client).
 
 ## `version-linux.json` — native Linux client manifest
 

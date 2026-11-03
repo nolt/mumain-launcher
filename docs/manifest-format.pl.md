@@ -36,7 +36,10 @@ Czego generator celowo nie umieszcza (aby launcher nigdy nie nadpisał własnych
 plików gracza): `config.ini`, `*.log`, `imgui.ini` oraz sam manifest.
 `config.ini.template` *jest* dołączany — dostarczany razem z klientem.
 
-Launcher tylko dodaje i aktualizuje pliki z tej listy; nigdy nic nie usuwa.
+Launcher dodaje i aktualizuje pliki z tej listy. Plik, który był we wcześniejszym
+manifeście, a w tym już go nie ma, jest usuwany po udanej aktualizacji, jeśli
+zainstalował go launcher — zobacz
+[Usuwanie plików z klienta](releasing-updates.pl.md#usuwanie-plików-z-klienta).
 
 ## `version-linux.json` — manifest natywnego klienta Linux
 

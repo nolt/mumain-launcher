@@ -90,8 +90,9 @@ Oba pola są opcjonalne, a ten plik jest Twój — updater go nie rusza.
 
 ## Uwagi
 
-- Launcher **nigdy nie usuwa** Twoich plików i nie nadpisuje `config.ini`, logów
-  ani ustawień — tylko dodaje i aktualizuje pliki klienta.
+- Launcher **nigdy nie usuwa ani nie nadpisuje Twoich plików** — `config.ini`,
+  logów, zrzutów ekranu, ustawień. Tylko dodaje i aktualizuje pliki klienta oraz
+  usuwa pliki klienta, które serwer wycofał z wydania (*Removing old files…*).
 - Jeśli widzisz **„Could not download the patch manifest"**, zobacz
   [Rozwiązywanie problemów](troubleshooting.pl.md) — na Linuksie najczęstszą
   przyczyną jest przypadkowe uruchomienie przez Wine zamiast bezpośrednio.

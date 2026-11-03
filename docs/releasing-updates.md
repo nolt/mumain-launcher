@@ -69,7 +69,8 @@ upload the shared assets once.
 
 Players' launchers compare each file's hash and download only what changed.
 Player-specific files (`config.ini`, logs) are never listed, so they are left
-untouched. The launcher only adds and updates — it never deletes.
+untouched. Files you remove from the client are deleted on players' machines too —
+see [Removing files from the client](#removing-files-from-the-client).
 
 ### Also releasing the native Linux client
 
@@ -86,6 +87,37 @@ Because the `Data/` entries hash-match `version.json`, you only need to upload t
 two native binaries (`Main`, `*.so`) and `version-linux.json`; the assets are
 already there from the Windows release. `Main` is served as a normal file — the
 launcher sets its executable bit after downloading.
+
+### Removing files from the client
+
+To drop a file from the client, remove it from the client directory and generate
+the manifest again. After a successful update every launcher deletes the files it
+installed from an earlier manifest that the new one no longer lists, and removes
+directories left empty (the status line shows *Removing old files…*). Deleting the
+file from the patch host as well is optional — launchers only follow the manifest.
+
+What gets deleted, and what never does:
+
+- **Only files the launcher installed.** It records every manifest file it checks
+  or downloads in the player's `local-state.json`; only those paths are
+  candidates. Files the player created (`config.ini`, logs, screenshots,
+  `launcher.local.json`) were never in a manifest and are never touched.
+  `config.ini`, `local-state.json`, `launcher.local.json` and the running launcher
+  are protected even if an old manifest listed them by mistake.
+- **Only after a successful update.** A failed or cancelled update deletes nothing.
+- **Never on a suspicious manifest.** The clean-up is skipped when the manifest is
+  empty, or when it would delete more files than the manifest lists — usually a
+  wrong or truncated manifest. Old files then simply stay until a sane release.
+- **Paths are compared case-insensitively**, so renaming a file only in case
+  (`Item.bmd` → `item.bmd`) never deletes it on Windows, where both names are the
+  same file. On Linux the old-cased copy stays behind.
+- **Linux client switch.** Switching between the native and the Wine client removes
+  the binaries only the other client uses; switching back downloads them again.
+
+Limits: a player whose `local-state.json` is missing (a fresh unzip, or a deleted
+cache) gets no clean-up of files from before that point — files dropped in later
+releases are cleaned as usual. Launchers older than this feature do not clean up;
+the first update after their self-update does.
 
 ## Releasing a new launcher
 

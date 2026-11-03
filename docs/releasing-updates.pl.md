@@ -70,8 +70,8 @@ współdzielone assety wgrywasz raz.
 
 Launchery graczy porównują hash każdego pliku i pobierają tylko to, co się
 zmieniło. Pliki specyficzne dla gracza (`config.ini`, logi) nigdy nie są na
-liście, więc pozostają nietknięte. Launcher tylko dodaje i aktualizuje — nigdy nie
-usuwa.
+liście, więc pozostają nietknięte. Pliki usunięte z klienta są kasowane także
+u graczy — zobacz [Usuwanie plików z klienta](#usuwanie-plików-z-klienta).
 
 ### Wydanie także natywnego klienta Linux
 
@@ -87,6 +87,39 @@ Ponieważ wpisy `Data/` mają hashe zgodne z `version.json`, wystarczy wgrać dw
 natywne binarki (`Main`, `*.so`) oraz `version-linux.json`; assety już tam są z
 wydania Windows. `Main` serwowany jest jako zwykły plik — launcher nadaje mu bit
 wykonywalny po pobraniu.
+
+### Usuwanie plików z klienta
+
+Aby usunąć plik z klienta, usuń go z katalogu klienta i wygeneruj manifest
+ponownie. Po udanej aktualizacji każdy launcher kasuje pliki, które zainstalował
+z wcześniejszego manifestu, a których nowy już nie zawiera, i usuwa katalogi, które
+zostały puste (w pasku statusu widać *Removing old files…*). Skasowanie pliku
+także z hosta patchy jest opcjonalne — launchery kierują się wyłącznie manifestem.
+
+Co jest usuwane, a co nigdy:
+
+- **Tylko pliki zainstalowane przez launcher.** Każdy plik z manifestu, który
+  launcher sprawdzi lub pobierze, zapisuje w `local-state.json` gracza; tylko te
+  ścieżki mogą zostać usunięte. Pliki utworzone przez gracza (`config.ini`, logi,
+  zrzuty ekranu, `launcher.local.json`) nigdy nie były w manifeście i nie są
+  ruszane. `config.ini`, `local-state.json`, `launcher.local.json` i uruchomiony
+  launcher są chronione nawet wtedy, gdy stary manifest omyłkowo je zawierał.
+- **Tylko po udanej aktualizacji.** Nieudana lub przerwana aktualizacja niczego nie
+  usuwa.
+- **Nigdy przy podejrzanym manifeście.** Sprzątanie jest pomijane, gdy manifest
+  jest pusty albo gdy usunęłoby więcej plików, niż manifest zawiera — zwykle to
+  zły lub ucięty manifest. Stare pliki zostają wtedy do następnego poprawnego
+  wydania.
+- **Ścieżki porównywane bez rozróżniania wielkości liter**, więc zmiana nazwy
+  pliku tylko w wielkości liter (`Item.bmd` → `item.bmd`) nigdy nie usuwa go na
+  Windows, gdzie obie nazwy to ten sam plik. Na Linuksie stara kopia zostaje.
+- **Zmiana klienta na Linuksie.** Przełączenie między klientem natywnym a Wine
+  usuwa binarki używane tylko przez drugi klient; powrót pobiera je ponownie.
+
+Ograniczenia: gracz bez `local-state.json` (świeżo rozpakowany klient albo
+skasowany cache) nie dostaje sprzątania plików sprzed tego momentu — pliki usunięte
+w kolejnych wydaniach są sprzątane normalnie. Launchery starsze niż ta funkcja nie
+sprzątają; robi to pierwsza aktualizacja po ich samoaktualizacji.
 
 ## Wydanie nowego launchera
 

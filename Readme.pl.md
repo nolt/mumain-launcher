@@ -10,6 +10,8 @@ z serwerem patchy przez HTTP(S), a następnie uruchamia klienta.
 
 *Podgląd domyślnego motywu. Wszystko, co widać — kolory, tło, nazwa, rozmiar —
 jest konfigurowalne; zobacz [Wygląd / branding](docs/branding.pl.md).*
+pojawia się tylko tam). Wszystko, co widać — kolory, tło, nazwa, rozmiar — jest
+konfigurowalne; zobacz [Wygląd / branding](docs/branding.pl.md).*
 
 ## Jak działa aktualizacja
 
@@ -19,13 +21,16 @@ jest konfigurowalne; zobacz [Wygląd / branding](docs/branding.pl.md).*
    zmienione, weryfikując hash każdego pobrania.
 3. Uruchamia klienta — bezpośrednio na Windows, przez Wine na Linuksie.
 
-Launcher nigdy nie usuwa lokalnych plików; tylko dodaje i aktualizuje. Pliki
-takie jak `config.ini`, logi i cache pozostają nietknięte.
+Po udanej aktualizacji launcher usuwa pliki klienta, których nowsze wydanie już
+nie zawiera — wyłącznie te, które sam wcześniej zainstalował z manifestu (zapisuje
+je w `local-state.json`). Pliki takie jak `config.ini`, logi i zrzuty ekranu nigdy
+nie były w manifeście, więc pozostają nietknięte. Zobacz
+[Usuwanie plików z klienta](docs/releasing-updates.pl.md#usuwanie-plików-z-klienta).
 
 Na Linuksie gracz wybiera raz, w launcherze, między klientem **natywnym**
 (`Main` + `.so`, z `version-linux.json`) uruchamianym wprost a klientem **Windows**
 przez Wine (z `version.json`). Oba współdzielą assety `Data/`, więc przełączenie
-dociąga tylko różniące się binarki. Zobacz [Przewodnik gracza](docs/player-guide.pl.md).
+dociąga tylko różniące się binarki (a binarki drugiego klienta usuwa). Zobacz [Przewodnik gracza](docs/player-guide.pl.md).
 
 ## Projekty
 

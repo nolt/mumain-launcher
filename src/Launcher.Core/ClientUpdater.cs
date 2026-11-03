@@ -2,9 +2,15 @@ namespace Launcher.Core;
 
 /// <summary>
 /// Orchestrates an update: fetch the manifest, work out which files are missing
-/// or out of date, download them with verification, and persist the local cache.
-/// This is the single entry point the UI calls.
+/// or out of date, download them with verification, delete files the manifest no
+/// longer lists, and persist the local cache. This is the single entry point the
+/// UI calls.
 /// </summary>
+/// <remarks>
+/// The clean-up runs only after every download succeeded - a failed or cancelled
+/// update throws before it - and also when there was nothing to download, so
+/// players who are already up to date get the leftovers removed too.
+/// </remarks>
 public sealed class ClientUpdater
 {
     private readonly IPatchSource _source;
@@ -31,7 +37,8 @@ public sealed class ClientUpdater
         var cache = LocalManifestCache.Load(_clientDirectory);
         var plan = await BuildPlanAsync(manifest, cache, progress, cancellationToken);
 
-        await DownloadAsync(plan, progress, cancellationToken);
+        await DownloadAsync(plan, cache, progress, cancellationToken);
+        var removedCount = RemoveObsoleteFiles(manifest, cache, progress, cancellationToken);
         await cache.SaveAsync(cancellationToken);
         MarkExecutable();
 
@@ -40,7 +47,26 @@ public sealed class ClientUpdater
             plan.FilesToDownload.Count, plan.FilesToDownload.Count,
             plan.TotalBytes, plan.TotalBytes));
 
-        return new UpdateResult(manifest.Version, plan.FilesToDownload.Count);
+        return new UpdateResult(manifest.Version, plan.FilesToDownload.Count, removedCount);
+    }
+
+    private int RemoveObsoleteFiles(Manifest manifest, LocalManifestCache cache, IProgress<UpdateProgress>? progress, CancellationToken cancellationToken)
+    {
+        var pruner = new ObsoleteFilePruner(_clientDirectory, cache);
+        var obsolete = pruner.FindObsoleteFiles(manifest);
+        var removedCount = 0;
+
+        for (var i = 0; i < obsolete.Count; i++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            progress?.Report(new UpdateProgress(UpdatePhase.CleaningUp, obsolete[i], i, obsolete.Count, 0, 0));
+            if (pruner.Delete(obsolete[i]))
+            {
+                removedCount++;
+            }
+        }
+
+        return removedCount;
     }
 
     // The native Linux Main is downloaded as a plain file, so it arrives without the
@@ -89,7 +115,7 @@ public sealed class ClientUpdater
         return new UpdatePlan(toDownload, totalBytes);
     }
 
-    private async Task DownloadAsync(UpdatePlan plan, IProgress<UpdateProgress>? progress, CancellationToken cancellationToken)
+    private async Task DownloadAsync(UpdatePlan plan, LocalManifestCache cache, IProgress<UpdateProgress>? progress, CancellationToken cancellationToken)
     {
         var downloader = new FileDownloader(_source, _clientDirectory);
         long completedBytes = 0;
@@ -106,6 +132,7 @@ public sealed class ClientUpdater
                 bytesBeforeThisFile + current, plan.TotalBytes)));
 
             await downloader.DownloadAsync(file, fileProgress, cancellationToken);
+            RememberDownloaded(file, cache);
 
             completedBytes += file.Size;
             completedFiles++;
@@ -114,5 +141,14 @@ public sealed class ClientUpdater
                 completedFiles, plan.FilesToDownload.Count,
                 completedBytes, plan.TotalBytes));
         }
+    }
+
+    // Record a fresh download in the cache straight away. Otherwise the file would
+    // only be tracked once the next start re-checks it, and if a newer release
+    // dropped it in between, the clean-up would never know it was installed.
+    private void RememberDownloaded(ManifestFile file, LocalManifestCache cache)
+    {
+        var info = new FileInfo(Path.Combine(_clientDirectory, file.Path.Replace('/', Path.DirectorySeparatorChar)));
+        cache.Set(file.Path, new LocalManifestCache.Entry(info.Length, info.LastWriteTimeUtc, file.Hash));
     }
 }

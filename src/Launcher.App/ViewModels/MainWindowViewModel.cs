@@ -302,6 +302,12 @@ public sealed class MainWindowViewModel : ViewModelBase
                     ByteSizeFormatter.Format(progress.BytesTotal));
                 break;
 
+            case UpdatePhase.CleaningUp:
+                IsProgressIndeterminate = true;
+                StatusText = Format("UiCleaningUp", "Removing old files… {0}/{1}",
+                    progress.FilesCompleted + 1, progress.FilesTotal);
+                break;
+
             case UpdatePhase.Completed:
                 ProgressValue = 100;
                 break;

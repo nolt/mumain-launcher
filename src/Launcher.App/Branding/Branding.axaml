@@ -32,6 +32,7 @@
     <x:String x:Key="UiContactingServer">Contacting update server…</x:String>
     <x:String x:Key="UiCheckingFiles">Checking files… {0}/{1}</x:String>
     <x:String x:Key="UiDownloading">Downloading {0}/{1}  ({2} / {3})</x:String>
+    <x:String x:Key="UiCleaningUp">Removing old files… {0}/{1}</x:String>
     <x:String x:Key="UiUpToDate">Up to date — ready to play.</x:String>
     <x:String x:Key="UiUpdated">Updated to {0} — ready to play.</x:String>
     <x:String x:Key="UiUpdateError">Could not update. Check your connection and try again.</x:String>

@@ -7,8 +7,10 @@ namespace Launcher.Core;
 /// time it had when hashed. If those still match, the cached hash can be trusted
 /// without re-reading the whole file - the slow part when checking 700+ MB.
 ///
-/// The cache is an optimization only: a missing, stale or corrupt entry simply
-/// causes the file to be hashed again, so it never affects correctness.
+/// For hashing, the cache is an optimization only: a missing, stale or corrupt
+/// entry simply causes the file to be hashed again. Its keys also record which
+/// files the launcher installed, which <see cref="ObsoleteFilePruner"/> uses to
+/// delete files a newer manifest dropped; a lost cache only means no clean-up.
 /// </summary>
 public sealed class LocalManifestCache
 {
@@ -36,6 +38,15 @@ public sealed class LocalManifestCache
         _entries.TryGetValue(relativePath, out entry!);
 
     public void Set(string relativePath, Entry entry) => _entries[relativePath] = entry;
+
+    /// <summary>Forgets a file, e.g. after <see cref="ObsoleteFilePruner"/> deleted it.</summary>
+    public void Remove(string relativePath) => _entries.Remove(relativePath);
+
+    /// <summary>
+    /// Every client-relative path the launcher has tracked, including paths from
+    /// older manifests - the candidates for <see cref="ObsoleteFilePruner"/>.
+    /// </summary>
+    public IReadOnlyCollection<string> Paths => _entries.Keys;
 
     public async Task SaveAsync(CancellationToken cancellationToken = default)
     {
