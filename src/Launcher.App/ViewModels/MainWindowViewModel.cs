@@ -22,6 +22,7 @@ public sealed class MainWindowViewModel : ViewModelBase
     private readonly IClientModeStore _clientModeStore;
     private readonly bool _isWindows;
     private readonly LauncherSelfUpdater _selfUpdater;
+    private readonly ClientConfig _clientConfig;
     private readonly Action _closeWindow;
     private readonly Action _restart;
     private readonly CancellationTokenSource _cancellation = new();
@@ -66,6 +67,7 @@ public sealed class MainWindowViewModel : ViewModelBase
         _clientModeStore = clientModeStore;
         _isWindows = isWindows;
         _selfUpdater = selfUpdater;
+        _clientConfig = clientConfig;
         _closeWindow = closeWindow;
         _restart = restart;
         PlayCommand = new RelayCommand(Play, () => CanPlay);
@@ -301,6 +303,7 @@ public sealed class MainWindowViewModel : ViewModelBase
             // Non-null: StartAsync provisions before the first update, and Retry only
             // fires after that.
             var result = await _updater!.UpdateAsync(progress, _cancellation.Token);
+            _clientConfig.ApplyAfterUpdate();
             IsProgressIndeterminate = false;
             ProgressValue = 100;
             StatusText = result.WasUpToDate

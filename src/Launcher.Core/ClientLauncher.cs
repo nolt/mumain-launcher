@@ -25,13 +25,17 @@ public sealed class ClientLauncher
     {
         var isWindows = OperatingSystem.IsWindows();
         var linuxConfig = isWindows ? null : LinuxLaunchConfig.Load(_clientDirectory);
-        var command = ClientLaunchCommand.Create(_clientDirectory, _executableName, isWindows, linuxConfig);
+        var userFolder = ClientUserFolder.Resolve(
+            isWindows, linuxConfig, UserFolderEnvironment.Current(), LauncherConfig.UserFolderName);
+        var command = ClientLaunchCommand.Create(
+            _clientDirectory, _executableName, isWindows, linuxConfig, userFolder.ClientPath);
 
         var startInfo = new ProcessStartInfo
         {
             FileName = command.FileName,
             WorkingDirectory = command.WorkingDirectory,
-            UseShellExecute = isWindows,
+            // Off on every platform: a shell-executed process cannot receive environment variables.
+            UseShellExecute = false,
         };
 
         foreach (var argument in command.Arguments)

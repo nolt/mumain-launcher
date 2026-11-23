@@ -111,6 +111,12 @@ internal sealed class IniDocument
         return raw == "1" || raw.Equals("true", StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>Raw value of a key, or null when the section or key is missing.</summary>
+    public string? GetString(string section, string key) => Get(section, key);
+
+    /// <summary>True when the file has a [<paramref name="section"/>] header.</summary>
+    public bool HasSection(string section) => SectionRange(section).Start >= 0;
+
     /// <summary>
     /// Sets a key: replaces only the value part of an existing line, appends the key to
     /// its section, or appends a new section at the end of the file.

@@ -36,6 +36,13 @@ public static class LauncherConfig
     public const string NativeLinuxClientExecutableName = "Main";
 
     /// <summary>
+    /// Name of the folder that holds the player's config.ini, logs, macros and
+    /// screenshots, inside the OS per-user data folder (<c>%APPDATA%</c>,
+    /// <c>~/.local/share</c> or the Wine prefix). Set it per server, like the URLs above.
+    /// </summary>
+    public const string UserFolderName = "MuMain";
+
+    /// <summary>
     /// Directory that holds the client files. The launcher lives in the client
     /// root, so manifest paths resolve relative to its own location.
     /// </summary>

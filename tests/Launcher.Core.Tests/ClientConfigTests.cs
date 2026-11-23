@@ -130,6 +130,145 @@ public sealed class ClientConfigTests : IDisposable
         Assert.Contains((byte)0xE9, written); // the original byte is still there, unchanged
     }
 
+    /// <summary>The template of a client that uses the user folder, with a real server address.</summary>
+    private const string Template =
+        "[Client]\n" +
+        "Name=WindMU\n" +
+        "[Window]\n" +
+        "Width=1920\n" +
+        "Height=1080\n" +
+        "Mode=Windowed\n" +
+        "[Audio]\n" +
+        "SoundVolume=5\n" +
+        "MusicVolume=5\n" +
+        "[CONNECTION SETTINGS]\n" +
+        "ServerIP=game.example.com\n" +
+        "ServerPort=44406\n";
+
+    [Fact]
+    public void Write_OnCleanInstall_StartsFromTemplateInUserFolder()
+    {
+        WriteTemplate(Template);
+        var config = UserFolderConfig();
+
+        config.Write(new ClientSettings(1280, 720, true, 7, 4));
+
+        var text = File.ReadAllText(UserConfigPath);
+        Assert.Contains("ServerIP=game.example.com", text);
+        Assert.Contains("Width=1280", text);
+        Assert.False(File.Exists(ConfigPath)); // nothing the client would copy instead
+    }
+
+    [Fact]
+    public void Write_BeforeFirstUpdate_WaitsAndLandsInUserFolderAfterIt()
+    {
+        var config = UserFolderConfig();
+        var chosen = new ClientSettings(1280, 720, false, 7, 4);
+
+        config.Write(chosen);
+        Assert.False(File.Exists(ConfigPath));
+        Assert.Equal(chosen, config.Read());
+
+        WriteTemplate(Template); // the update delivers the client
+        config.ApplyAfterUpdate();
+
+        Assert.False(File.Exists(ConfigPath));
+        var text = File.ReadAllText(UserConfigPath);
+        Assert.Contains("ServerIP=game.example.com", text);
+        Assert.Contains("Mode=Fullscreen", text);
+        Assert.Equal(chosen, config.Read());
+    }
+
+    [Fact]
+    public void ApplyAfterUpdate_RemovesOldConfig_WhenTemplateNamesRealServer()
+    {
+        WriteConfig(Sample);
+        WriteTemplate(Template);
+
+        UserFolderConfig().ApplyAfterUpdate();
+
+        Assert.False(File.Exists(ConfigPath));
+    }
+
+    [Theory]
+    [InlineData("localhost")]
+    [InlineData("127.127.127.127")]
+    [InlineData("")]
+    public void ApplyAfterUpdate_KeepsOldConfig_WhenTemplateHasNoRealServer(string address)
+    {
+        WriteConfig(Sample);
+        WriteTemplate(Template.Replace("game.example.com", address));
+
+        UserFolderConfig().ApplyAfterUpdate();
+
+        Assert.True(File.Exists(ConfigPath));
+    }
+
+    [Fact]
+    public void ApplyAfterUpdate_KeepsOldConfig_ForClientWithoutUserFolder()
+    {
+        WriteConfig(Sample);
+        WriteTemplate(Template.Replace("[Client]\nName=WindMU\n", string.Empty));
+
+        UserFolderConfig().ApplyAfterUpdate();
+
+        Assert.True(File.Exists(ConfigPath));
+    }
+
+    [Fact]
+    public void ApplyAfterUpdate_ReappliesValuesSavedIntoOldConfig()
+    {
+        WriteConfig(Sample);
+        WriteTemplate(Template);
+        var config = UserFolderConfig();
+        var chosen = new ClientSettings(1600, 900, true, 2, 3);
+
+        config.Write(chosen); // lands in the old file, which the update then removes
+        config.ApplyAfterUpdate();
+
+        Assert.False(File.Exists(ConfigPath));
+        Assert.Equal(chosen, config.Read());
+        Assert.Contains("ServerIP=game.example.com", File.ReadAllText(UserConfigPath));
+    }
+
+    [Fact]
+    public void Read_PrefersUserFile_OverTemplate()
+    {
+        WriteTemplate(Template);
+        Directory.CreateDirectory(UserFolder);
+        File.WriteAllText(UserConfigPath, Template.Replace("Width=1920", "Width=800"));
+
+        Assert.Equal(800, UserFolderConfig().Read().Width);
+    }
+
+    [Fact]
+    public void Write_KeepsBorderless_WhenNotWindowed()
+    {
+        Directory.CreateDirectory(UserFolder);
+        File.WriteAllText(UserConfigPath, Template.Replace("Mode=Windowed", "Mode=borderless"));
+        var config = UserFolderConfig();
+        config.ApplyAfterUpdate();
+
+        config.Write(config.Read() with { Width = 1600 });
+
+        var text = File.ReadAllText(UserConfigPath);
+        Assert.Contains("Mode=Borderless", text);
+        Assert.DoesNotContain("Windowed=", text);
+    }
+
+    /// <summary>The player's user folder, separate from the client root.</summary>
+    private string UserFolder => Path.Combine(_dir, "profile", "WindMU");
+
+    /// <summary>config.ini inside the user folder.</summary>
+    private string UserConfigPath => Path.Combine(UserFolder, ClientConfig.FileName);
+
+    /// <summary>A config object that uses the separate user folder.</summary>
+    private ClientConfig UserFolderConfig() => new(_dir, () => UserFolder);
+
+    /// <summary>Puts config.ini.template in the client root.</summary>
+    private void WriteTemplate(string content) =>
+        File.WriteAllText(Path.Combine(_dir, ClientConfig.TemplateFileName), content);
+
     /// <summary>config.ini inside the temporary client directory.</summary>
     private string ConfigPath => Path.Combine(_dir, ClientConfig.FileName);
 

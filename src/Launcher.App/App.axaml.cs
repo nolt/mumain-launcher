@@ -62,7 +62,12 @@ public partial class App : Application
             LauncherConfig.CurrentExecutablePath,
             RuntimePlatform.Current());
 
-        var clientConfig = new ClientConfig(clientDirectory);
+        // Resolved on each use: on Linux the folder follows the native/Wine choice.
+        var clientConfig = new ClientConfig(clientDirectory, () => ClientUserFolder.Resolve(
+            isWindows,
+            isWindows ? null : LinuxLaunchConfig.Load(clientDirectory),
+            UserFolderEnvironment.Current(),
+            LauncherConfig.UserFolderName).LocalPath);
 
         var window = new MainWindow();
         var viewModel = new MainWindowViewModel(

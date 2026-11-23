@@ -25,13 +25,14 @@ public sealed record ClientLaunchCommand(
     /// Wine binary/prefix. The executable name is supplied by the caller to match the
     /// mode (<c>Main</c> for native, <c>Main.exe</c> for Wine) and is resolved against
     /// the working directory, so nothing depends on an absolute path.
+    /// <paramref name="userFolder"/>, when given, tells the client where the player's files live.
     /// </summary>
-    public static ClientLaunchCommand Create(string clientDirectory, string executableName, bool isWindows, LinuxLaunchConfig? linuxConfig = null)
+    public static ClientLaunchCommand Create(string clientDirectory, string executableName, bool isWindows, LinuxLaunchConfig? linuxConfig = null, string? userFolder = null)
     {
         if (isWindows)
         {
             var executablePath = Path.Combine(clientDirectory, executableName);
-            return new ClientLaunchCommand(executablePath, [], clientDirectory, NoEnvironment);
+            return new ClientLaunchCommand(executablePath, [], clientDirectory, WithUserFolder(NoEnvironment, userFolder));
         }
 
         var config = linuxConfig ?? new LinuxLaunchConfig();
@@ -40,13 +41,20 @@ public sealed record ClientLaunchCommand(
             // Native Linux client: run the ELF directly, exactly like the Windows path
             // (no Wine). The updater marks it executable after download.
             var nativePath = Path.Combine(clientDirectory, executableName);
-            return new ClientLaunchCommand(nativePath, [], clientDirectory, NoEnvironment);
+            return new ClientLaunchCommand(nativePath, [], clientDirectory, WithUserFolder(NoEnvironment, userFolder));
         }
 
         var environment = config.WinePrefix is null
             ? NoEnvironment
             : new Dictionary<string, string> { ["WINEPREFIX"] = config.WinePrefix };
 
-        return new ClientLaunchCommand(config.WineCommand, [executableName], clientDirectory, environment);
+        return new ClientLaunchCommand(config.WineCommand, [executableName], clientDirectory, WithUserFolder(environment, userFolder));
     }
+
+    /// <summary>Adds the client's user-folder variable to <paramref name="environment"/> when a folder is given.</summary>
+    private static IReadOnlyDictionary<string, string> WithUserFolder(
+        IReadOnlyDictionary<string, string> environment, string? userFolder) =>
+        userFolder is null
+            ? environment
+            : new Dictionary<string, string>(environment) { [ClientUserFolder.VariableName] = userFolder };
 }
