@@ -14,6 +14,7 @@ Before building, set them in
 - `ManifestUrl` — full URL of the Windows client manifest, e.g. `https://patch.yourserver.pl/version.json`
 - `LinuxManifestUrl` — full URL of the native Linux client manifest, e.g. `https://patch.yourserver.pl/version-linux.json`
 - `LauncherManifestUrl` — full URL of the launcher manifest, e.g. `https://patch.yourserver.pl/launcher.json`
+- `UserFolderName` — folder for the player's `config.ini`, logs, macros and screenshots, e.g. `MyServer` (`~/.local/share/MyServer`, `%APPDATA%\MyServer`)
 
 Use a domain you control (not a raw IP). If you ever move the patch host, you
 only change DNS — the baked URL keeps working.
@@ -71,6 +72,20 @@ Players' launchers compare each file's hash and download only what changed.
 Player-specific files (`config.ini`, logs) are never listed, so they are left
 untouched. Files you remove from the client are deleted on players' machines too —
 see [Removing files from the client](#removing-files-from-the-client).
+
+### Player settings
+
+The launcher starts the client with `MU_USER_FOLDER` pointing at `UserFolderName`,
+and its settings panel edits the `config.ini` there. The client creates that file
+from `config.ini.template`, so **set your server's `ServerIP` in the template** and
+ship the template with the client.
+
+When the template has a `[Client]` section and a real `ServerIP` (not empty, not
+`localhost`, not `127.x`), the launcher deletes an old `config.ini` next to the game
+after a successful update, so players start clean with the template's values and
+set their options and login again. Otherwise the old file stays and the client copies
+it into the user folder. **Release the new launcher before the new client:** an older
+launcher's settings panel can create a `config.ini` without a server address.
 
 ### Also releasing the native Linux client
 

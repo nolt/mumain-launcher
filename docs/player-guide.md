@@ -23,8 +23,12 @@ Click the **gear icon** in the top-left corner to change the game's
 **resolution**, **windowed mode** and **sound / music volume**. Press **Save** and
 the changes apply the next time you start the client.
 
-The launcher only edits those settings in the client's `config.ini` — it never
-touches your server connection or saved login.
+Your `config.ini`, logs, macros and screenshots live in your user folder:
+`%APPDATA%\MuMain` on Windows, `~/.local/share/MuMain` on Linux, and
+`drive_c/users/<user>/AppData/Roaming/MuMain` inside the Wine prefix. The launcher
+only edits those settings there — it never touches your server connection or saved
+login. Before the game's first start it creates the file from the client's
+`config.ini.template`.
 
 The **i icon** next to the gear shows the launcher version and, under
 **Licenses**, the licenses of the launcher and every component it contains.
@@ -90,9 +94,12 @@ Both fields are optional, and this file is yours — the updater never touches i
 
 ## Notes
 
-- The launcher **never deletes or overwrites your own files** — `config.ini`,
-  logs, screenshots, settings. It only adds and updates client files, and removes
-  client files the server dropped from a release (*Removing old files…*).
+- The launcher **never deletes or overwrites your own files** in the user folder —
+  `config.ini`, logs, screenshots, settings. It only adds and updates client files,
+  and removes client files the server dropped from a release (*Removing old files…*).
+- **One exception:** an old `config.ini` next to the game is deleted once a release
+  uses the user folder and names its server in `config.ini.template`. You then set
+  your options and login again.
 - If you see **"Could not download the patch manifest"**, see
   [Troubleshooting](troubleshooting.md) — on Linux the most common cause is
   accidentally running it through Wine instead of directly.

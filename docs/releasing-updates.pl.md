@@ -15,6 +15,7 @@ Przed budową ustaw je w
 - `ManifestUrl` — pełny URL manifestu klienta Windows, np. `https://patch.twojserwer.pl/version.json`
 - `LinuxManifestUrl` — pełny URL manifestu natywnego klienta Linux, np. `https://patch.twojserwer.pl/version-linux.json`
 - `LauncherManifestUrl` — pełny URL manifestu launchera, np. `https://patch.twojserwer.pl/launcher.json`
+- `UserFolderName` — folder na `config.ini` gracza, logi, makra i zrzuty ekranu, np. `MojSerwer` (`~/.local/share/MojSerwer`, `%APPDATA%\MojSerwer`)
 
 Użyj domeny, którą kontrolujesz (nie surowego IP). Jeśli kiedyś przeniesiesz host
 patchy, zmieniasz tylko DNS — wbudowany URL działa dalej.
@@ -72,6 +73,20 @@ Launchery graczy porównują hash każdego pliku i pobierają tylko to, co się
 zmieniło. Pliki specyficzne dla gracza (`config.ini`, logi) nigdy nie są na
 liście, więc pozostają nietknięte. Pliki usunięte z klienta są kasowane także
 u graczy — zobacz [Usuwanie plików z klienta](#usuwanie-plików-z-klienta).
+
+### Ustawienia gracza
+
+Launcher uruchamia klienta ze zmienną `MU_USER_FOLDER` wskazującą `UserFolderName`,
+a panel ustawień edytuje znajdujący się tam `config.ini`. Klient tworzy ten plik
+z `config.ini.template`, więc **ustaw `ServerIP` swojego serwera w szablonie**
+i dostarcz szablon razem z klientem.
+
+Gdy szablon ma sekcję `[Client]` i prawdziwy `ServerIP` (niepusty, inny niż
+`localhost` i `127.x`), launcher po udanej aktualizacji usuwa stary `config.ini` obok
+gry. Gracze startują wtedy czysto z wartościami szablonu i ustawiają opcje oraz login
+od nowa. W przeciwnym razie stary plik zostaje, a klient kopiuje go do folderu
+użytkownika. **Wydaj nowy launcher przed nowym klientem:** panel ustawień starszego
+launchera może utworzyć `config.ini` bez adresu serwera.
 
 ### Wydanie także natywnego klienta Linux
 

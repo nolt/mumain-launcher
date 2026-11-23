@@ -22,8 +22,9 @@ configurable; see [Branding](docs/branding.md).*
 
 After a successful update the launcher deletes the client files a newer release
 no longer lists — only files it installed itself from an earlier manifest (it keeps
-a record in `local-state.json`). Files such as `config.ini`, logs and screenshots
-were never in a manifest, so they are left untouched. See
+a record in `local-state.json`). The player's `config.ini`, logs and screenshots
+live in a separate user folder and were never in a manifest, so they are left
+untouched. See
 [Removing files from the client](docs/releasing-updates.md#removing-files-from-the-client).
 
 On Linux the player chooses once, in the launcher, between the **native** client

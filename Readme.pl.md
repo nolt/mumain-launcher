@@ -22,8 +22,8 @@ konfigurowalne; zobacz [Wygląd / branding](docs/branding.pl.md).*
 
 Po udanej aktualizacji launcher usuwa pliki klienta, których nowsze wydanie już
 nie zawiera — wyłącznie te, które sam wcześniej zainstalował z manifestu (zapisuje
-je w `local-state.json`). Pliki takie jak `config.ini`, logi i zrzuty ekranu nigdy
-nie były w manifeście, więc pozostają nietknięte. Zobacz
+je w `local-state.json`). `config.ini` gracza, logi i zrzuty ekranu leżą w osobnym
+folderze użytkownika i nigdy nie były w manifeście, więc pozostają nietknięte. Zobacz
 [Usuwanie plików z klienta](docs/releasing-updates.pl.md#usuwanie-plików-z-klienta).
 
 Na Linuksie gracz wybiera raz, w launcherze, między klientem **natywnym**
