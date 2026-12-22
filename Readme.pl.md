@@ -3,7 +3,7 @@
 *[English version](README.md)*
 
 Wieloplatformowy launcher i auto-updater dla klienta gry
-[MuMain](https://github.com/sven-n/MuMain). Synchronizuje pliki klienta gracza
+[MuMain](https://github.com/Mutizens/MuMain). Synchronizuje pliki klienta gracza
 z serwerem patchy przez HTTP(S), a następnie uruchamia klienta.
 
 ![MuMain Launcher — domyślny motyw](docs/assets/screenshot.pl.jpg)
